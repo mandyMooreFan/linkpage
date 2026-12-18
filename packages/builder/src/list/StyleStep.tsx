@@ -196,7 +196,8 @@ function ColourControl({
        */}
       <p className={`block ${TYPE.quietLine.className}`}>{hint}</p>
 
-      <ul className="m-0 flex list-none flex-row flex-wrap gap-3 p-0">
+      {/* `max-w-sm`: two rows of six at every width — see the flow's copy of this grid. */}
+      <ul className="m-0 flex max-w-sm list-none flex-row flex-wrap gap-3 p-0">
         {BRAND_SWATCHES.map((swatch) => (
           <li key={swatch.hex}>
             <button
@@ -238,23 +239,33 @@ function ColourControl({
        * the label names the field, the hint describes it, and the two cannot merge into one
        * run-on accessible name (#91).
        */}
-      <Field label="Or type your exact colour" hint="From a designer or a brand guide.">
-        <TextInput
-          id={groupId}
-          type="text"
-          value={typed}
-          placeholder="#c2185b"
-          spellCheck={false}
-          autoCapitalize="none"
-          onChange={(event) => {
-            const next = event.target.value;
-            setTyped(next);
-            // Half-typed is not an answer: `#c2` on the way to `#c2185b` would put a colour
-            // nobody chose on the page for two keystrokes.
-            if (parseHex(next.trim()) !== null) onPick(next.trim());
-          }}
-        />
-      </Field>
+      {/*
+       * **A field's distance from the grid above it, not a label's.** The fieldset is an 8px
+       * column, which is right for the legend, its hint, the grid and the name under the grid —
+       * one group. This is a second field, and at 8px its label stood nearer the colour's name
+       * than the 52px it stands above its own line, so it read as a caption on the swatches.
+       * `mt-6` on top of the column's 8px is `LADDER.betweenFields` (32px), the distance the
+       * flow's own copy of this pair already keeps (`ColourQuestion.tsx`).
+       */}
+      <div className="mt-6" data-exact-colour>
+        <Field label="Or type your exact colour" hint="From a designer or a brand guide.">
+          <TextInput
+            id={groupId}
+            type="text"
+            value={typed}
+            placeholder="#c2185b"
+            spellCheck={false}
+            autoCapitalize="none"
+            onChange={(event) => {
+              const next = event.target.value;
+              setTyped(next);
+              // Half-typed is not an answer: `#c2` on the way to `#c2185b` would put a colour
+              // nobody chose on the page for two keystrokes.
+              if (parseHex(next.trim()) !== null) onPick(next.trim());
+            }}
+          />
+        </Field>
+      </div>
 
       {onClear !== undefined && value !== "" && (
         <Button

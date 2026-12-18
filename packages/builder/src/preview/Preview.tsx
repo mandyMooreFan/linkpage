@@ -8,6 +8,7 @@ import {
   type JSX,
   type ReactNode,
 } from "react";
+import { pageIsBlank } from "../flow/topics.js";
 import { pageHtml } from "../page.js";
 import { TYPE } from "../ui/type.js";
 import type { Draft } from "../project/index.js";
@@ -172,6 +173,25 @@ export function Preview({ project, onList = false, action, onCover }: PreviewPro
         <Button aria-expanded={open} aria-controls={drawerId} onClick={() => setChoice(!open)}>
           {open ? (onList ? "Edit your page" : "Hide the page") : "See the page"}
         </Button>
+        {/*
+         * **The empty frame says what belongs in it.** Until the first answer lands the page is
+         * a blank rectangle under a button that offers to hide it, and nothing on the screen
+         * says the rectangle is the owner's page — an empty state nobody designed. One quiet
+         * line, for exactly as long as the page has nothing on it: the name is required, so it
+         * goes with the first typed character and never comes back.
+         *
+         * **After the control, on the builder's own ground**, not laid over the frame. The frame
+         * paints the *page's* ground, which is the owner's to choose (§3.1), so a sentence drawn
+         * on it would be legible by luck; here it is `ink-quiet` on the ground, the pair every
+         * other quiet line is measured on. And after rather than before, so the control keeps
+         * the left margin #196 gave it and does not move when the sentence goes. The list's
+         * drawer never shows it: a page that reached the list has a name.
+         */}
+        {!onList && open && pageIsBlank(project) && (
+          <p className={`m-0 ${TYPE.quietLine.className}`} data-empty-page>
+            Your page will appear here as you answer.
+          </p>
+        )}
         {/*
          * Last, so the screen's own primary action is the rightmost thing in the row — the
          * position it holds in the list's bar, and §4's one filled object on the screen. Only

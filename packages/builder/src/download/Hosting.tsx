@@ -109,7 +109,13 @@ export function Hosting(): JSX.Element {
         </li>
       </ul>
 
-      <p className="mt-2">
+      {/*
+       * `mt-4`, the step both lists take from the paragraph above them. At `mt-2` this stood 8px
+       * under a list whose own items are 12px apart — nearer the last item than the items are to
+       * each other — so the one sentence the section turns on read as the tail of the bullet
+       * before it.
+       */}
+      <p className="mt-4">
         <strong>
           You will know it worked when you have a web address, and opening it on someone
           else&rsquo;s phone shows your page.

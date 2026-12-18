@@ -8,6 +8,7 @@ import {
   answerSection,
   answerTagline,
   hasContent,
+  pageIsBlank,
   SECTIONS,
   TOPICS,
   type SectionAnswer,
@@ -169,6 +170,20 @@ describe("lang is answered by the browser, never by a screen (§4.1)", () => {
 
   it("never overwrites one the file already had", () => {
     expect(answerLang(DRAFT, "cy")).toBe(DRAFT);
+  });
+});
+
+describe("a page with nothing on it yet", () => {
+  it("is blank before the first answer", () => {
+    expect(pageIsBlank(emptyDraft("en"))).toBe(true);
+  });
+
+  it("is not blank once it has a name", () => {
+    expect(pageIsBlank(answerName(emptyDraft("en"), "Ada & Sons"))).toBe(false);
+  });
+
+  it("is not blank once any topic is covered, name or no name", () => {
+    expect(pageIsBlank(answerTagline(emptyDraft("en"), "Bread, daily"))).toBe(false);
   });
 });
 

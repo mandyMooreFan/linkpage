@@ -2759,6 +2759,10 @@ describe("one size per role (design change 11)", () => {
     ["data-arrival", "TYPE.quietLine"],
     ["data-carried", "TYPE.quietLine"],
     ["data-row-label", "TYPE.quietLine"],
+    // Saying which button most people tap is not saying something is wrong, so it is a quiet
+    // line and not a notice — and it has its own hook so the row below cannot claim it again.
+    ["data-top-slot", "TYPE.quietLine"],
+    ["data-empty-page", "TYPE.quietLine"],
     // The tool saying something will not work (§7.9).
     ["data-message", "TYPE.notice"],
     ["data-mark", "TYPE.notice"],
