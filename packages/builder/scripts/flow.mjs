@@ -51,8 +51,55 @@ export { ANSWERS, TEXTISH, answer, heading } from "./wizard.mjs";
 
 import { ANSWERS, TEXTISH, answer, heading } from "./wizard.mjs";
 
+/** How long a screen may go on moving after the pause before `settle` refuses it. */
+export const SETTLE_LIMIT = 5_000;
+
+/**
+ * Give a screen time to finish reacting, **then wait for whatever on it is still moving.**
+ *
+ * The 400ms is for what no animation announces — a field normalising on blur, §7.9's sentence
+ * arriving a frame later (`e2e/walk.ts` waits the same, for the same reason). It was once the
+ * whole of this function, and that is a guess about a clock rather than a reading of the screen:
+ * the ground colour is painted on `<main>`, and `<main>` fades in from `opacity: 0`, so **a fade
+ * that has not finished when the pause ends is a pure white frame with a live document behind
+ * it.** That happened — `desktop/01-…-arrive.png` on a browser's first launch after install came
+ * out 5,851 bytes of white, byte for byte the picture of that fade held at its first instant,
+ * while the walk read the heading off the same screen and carried on. A cold browser was late
+ * with its first frame and the fade had not started.
+ *
+ * So after the pause it asks the document. **Only what is running and can end**: a paused
+ * animation and an endless one would hold the walk for ever, and neither is a screen caught
+ * mid-change. A cancelled animation counts as over — its element left or its state moved on.
+ *
+ * **It throws rather than hand on a screen that never stopped moving** — this file's own rule
+ * (#302) about a step that cannot tell whether it took. Both callers photograph or audit what
+ * they are handed, and a frame caught mid-fade is reported as a real screen.
+ */
 export async function settle(page) {
   await page.waitForTimeout(400);
+  const still = await page.evaluate((limit) => {
+    const moving = document.getAnimations().filter((animation) => {
+      const ends = animation.effect?.getComputedTiming().endTime;
+      return (animation.playState === "running" || animation.pending) && Number.isFinite(ends);
+    });
+    if (moving.length === 0) return [];
+    const name = (animation) => {
+      const target = animation.effect?.target;
+      const on = target ? `<${target.tagName.toLowerCase()}>` : "a pseudo-element";
+      return `${animation.animationName ?? animation.transitionProperty ?? "an animation"} on ${on}`;
+    };
+    const over = Promise.all(moving.map((animation) => animation.finished.catch(() => {})));
+    return Promise.race([
+      over.then(() => []),
+      new Promise((resolve) => setTimeout(() => resolve(moving.map(name)), limit)),
+    ]);
+  }, SETTLE_LIMIT);
+  if (still?.length) {
+    throw new Error(
+      `a screen was still moving ${SETTLE_LIMIT / 1000}s after it should have settled` +
+        ` (${still.join(", ")}), so what is on it cannot be photographed or audited as it stands`,
+    );
+  }
 }
 
 /** A step's name, as both callers spell it: its place in the flow and its own heading. */
