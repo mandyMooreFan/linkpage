@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, render as mount, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { POPULATED } from "../fixtures.js";
+import { emptyDraft } from "../project/index.js";
 import { pageHtml } from "../page.js";
 import { Preview, SIDE_BY_SIDE } from "./Preview.js";
 
@@ -352,6 +353,47 @@ describe("the landing says it is not live yet (#169)", () => {
     viewport.set(true);
     mount(<Preview project={POPULATED} />);
     expect(notice()).toBeNull();
+  });
+});
+
+/**
+ * The empty frame says what belongs in it.
+ *
+ * Until the first answer lands, the page is a blank rectangle under a button that offers to hide
+ * it. The sentence is there for exactly that long, and it stands after the control so the
+ * control keeps the margin #196 gave it and does not move when the sentence goes.
+ */
+describe("the page with nothing on it yet", () => {
+  const BLANK = emptyDraft("en");
+  const line = (): Element | null => document.querySelector("[data-empty-page]");
+
+  it("says what the frame is for, beside the question", () => {
+    viewport.set(true);
+    mount(<Preview project={BLANK} />);
+    expect(line()?.textContent).toBe("Your page will appear here as you answer.");
+  });
+
+  it("stops saying it the moment the page has a name on it", () => {
+    viewport.set(true);
+    const view = mount(<Preview project={BLANK} />);
+    view.rerender(<Preview project={{ ...BLANK, header: { ...BLANK.header, name: "Ada" } }} />);
+    expect(line()).toBeNull();
+  });
+
+  it("goes with the frame: a drawer that is put away describes nothing", () => {
+    viewport.set(false);
+    mount(<Preview project={BLANK} />);
+    expect(line()).toBeNull();
+    fireEvent.click(toggle());
+    expect(line()).not.toBeNull();
+  });
+
+  it("stands after the control, so the control does not move when it goes", () => {
+    viewport.set(true);
+    mount(<Preview project={BLANK} />);
+    const row = document.querySelector("[data-drawer-header]");
+    expect(row?.firstElementChild).toBe(toggle());
+    expect(row?.lastElementChild).toBe(line());
   });
 });
 

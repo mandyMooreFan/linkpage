@@ -114,7 +114,12 @@ export function LinkButtons({
             data-button-row
           >
             {index === 0 && (
-              <p className={`m-0 ${TYPE.notice.className}`} data-mark>
+              // A quiet line, not a notice. It wore the notice colour, which `type.ts` keeps
+              // for the tool saying something will not work (§7.9) — so the one row with
+              // nothing wrong in it was the one set in the colour of a refusal, and it shared
+              // `data-mark` with the review row's refusal mark. Position is the emphasis
+              // (§2.3); the words only say so, and a line that says so is a quiet line.
+              <p className={`m-0 ${TYPE.quietLine.className}`} data-top-slot>
                 Most people will tap this one
               </p>
             )}

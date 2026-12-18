@@ -532,7 +532,7 @@ describe("the link buttons (§7.5)", () => {
     editing();
     openRow(/^Link buttons/);
 
-    const marks = document.querySelectorAll("[data-mark]");
+    const marks = document.querySelectorAll("[data-top-slot]");
     expect(marks).toHaveLength(1);
     expect(document.querySelectorAll("[data-button-row]")[0]?.contains(marks[0] ?? null)).toBe(
       true,

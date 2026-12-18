@@ -1906,7 +1906,8 @@ content is an acknowledgement that has to be dismissed.
   colour. Three of the six controls rather than all six: the row's job is recognition, the page preview
   sits beside it, and six parts is an inventory that wraps on the screen §7.6 calls the primary case. The
   dot carries the colour for anyone who can see it and the name carries it for anyone who cannot, so the
-  dot is decorative and takes no accessible name of its own. **The swatch grid stays a grid** — the name
+  dot is decorative and takes no accessible name of its own. **The swatch grid stays a grid** — two rows
+  of six at every width, as wide as its twelve swatches need rather than as wide as the column — the name
   appears once, under it, for the colour chosen (_Your colour: Raspberry_), with every swatch carrying its
   name as its accessible name, so a screen reader hears twelve names rather than twelve codes. Twelve
   labelled rows would turn a compact field into a long list, and an owner hunting for their green scans
@@ -2134,6 +2135,10 @@ does.
 "featured" flag because position _is_ the emphasis mechanism — but that mechanism is invisible unless
 the editor says so out loud.
 
+**The mark is a quiet line, not a notice.** It was set in the notice colour, which §7.9 keeps for the
+tool saying something will not work — so the one row with nothing wrong in it wore the colour of a
+refusal. It says where the button stands; it does not warn.
+
 ### 7.6 Mobile
 
 **Mobile editing is supported and first-class, and it is why this shape won.**
@@ -2143,6 +2148,13 @@ bring the page up over the whole screen, look, step back to the question. On a l
 room to sit open beside the question, so it does — **standing on the same left edge as its control**
 (#371): paper is start-aligned, and a frame centred in its column shared no edge with the button
 above it. **The same interaction at two sizes**, not a desktop design with a mobile fallback.
+
+**Until the first answer lands, the frame says what it is for.** A page with nothing on it is a blank
+rectangle under a button that offers to hide it, so the drawer's header carries one quiet line —
+_"Your page will appear here as you answer."_ — for exactly as long as the page is blank. The name is
+required (§2.3), so the line goes with the first typed character and does not return. It stands after
+the control, on the builder's own ground rather than over the frame: the frame paints the page's
+ground, which is the owner's to choose (§3.1), and the tool does not draw its own words on it.
 
 What this deliberately gives up: on a narrow screen you cannot watch the page change _while_ you type.
 Being one tap from the page is close enough, and pretending otherwise is what forces a desktop-only

@@ -129,7 +129,14 @@ export function ColourQuestion({
       }
       onBack={onBack}
     >
-      <ul className="m-0 flex list-none flex-row flex-wrap gap-3 p-0">
+      {/*
+       * `max-w-sm` is what makes twelve swatches two rows of six at every width. Six 48px
+       * swatches at 12px apart are 348px, which is what a phone's column already fits; the
+       * 512px column fitted eight and left four over on a second line. The grid is as wide as
+       * its content needs rather than as wide as the column lets it be, so it is the same
+       * shape on a laptop as on the phone it was drawn for.
+       */}
+      <ul className="m-0 flex max-w-sm list-none flex-row flex-wrap gap-3 p-0">
         {BRAND_SWATCHES.map((swatch) => (
           <li key={swatch.hex}>
             <button

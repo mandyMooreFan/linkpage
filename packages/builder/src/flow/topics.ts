@@ -240,6 +240,19 @@ export function hasContent(draft: Draft, topic: Topic): boolean {
   }
 }
 
+/**
+ * Whether the page has nothing on it yet — no name, and no topic covered.
+ *
+ * Asked by the preview, which is a blank frame until the first answer lands and has to say what
+ * the frame is for in the meantime (`Preview.tsx`). Written here rather than there because it is
+ * the same question `hasContent` answers, asked of the whole page: a second reading of *is there
+ * anything to show* kept somewhere else is how the frame and the flow would come to disagree.
+ * The name is not a `Topic` (it cannot be declined), so it is read directly.
+ */
+export function pageIsBlank(draft: Draft): boolean {
+  return blank(draft.header.name) && TOPICS.every((topic) => !hasContent(draft, topic));
+}
+
 // ---------------------------------------------------------------------------
 // The door
 // ---------------------------------------------------------------------------
