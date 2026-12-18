@@ -72,7 +72,7 @@
 import { audit, TAGS, WCAG_TAGS, droppedBy, failed } from "./axe.mjs";
 import { flowFrames, LIST_FRAMES, missing } from "./census.mjs";
 import { walkList } from "./list-route.mjs";
-import { NODE_CAP, one, undecidedLines } from "./undecided.mjs";
+import { NODE_CAP, one, undecidedLines, undecidedReason } from "./undecided.mjs";
 import { ANSWERS, settle, walkFlow } from "./flow.mjs";
 import { portFor } from "./port.mjs";
 import { serve } from "./serve.mjs";
@@ -237,20 +237,36 @@ const CONTROLS = [
       const h1 = document.querySelector("h1");
       if (!h1) return null;
       const was = getComputedStyle(h1).color;
-      // **Both halves of the pair, on the element itself.** The first attempt at this control
-      // read the ground off `document.body` and painted the heading *that* — and the body has no
-      // background of its own, so the heading was painted `rgba(0, 0, 0, 0)` and axe returned
-      // `color-contrast` as **incomplete**: it could not tell, which is not the same as finding
-      // it. That is #265's no-op trap wearing a third face — a control that leaves the checker
-      // undecided proves as little as one that changes nothing — and it is why this asserts on
-      // the computed values rather than on having set them.
-      h1.style.backgroundColor = "rgb(255, 255, 255)";
-      h1.style.color = "rgb(252, 252, 252)";
-      const now = getComputedStyle(h1);
-      return now.color === "rgb(252, 252, 252)" &&
-        now.backgroundColor === "rgb(255, 255, 255)" &&
-        now.color !== was
-        ? `the <h1> was repainted ${was} → ${now.color} on ${now.backgroundColor}`
+      // **The colour and nothing else, against the ground the screen already paints.** This
+      // control has left the checker *undecided* twice, and undecided is #265's no-op trap
+      // wearing a third face — it proves as little as a control that changes nothing.
+      //
+      // The first attempt read the ground off `document.body`, which has no background of its
+      // own, so the heading was painted `rgba(0, 0, 0, 0)`. The second gave the heading a white
+      // background of its own to stand on, and that moved the *geometry* as well as the colour:
+      // axe will not judge text whose backdrop's box does not hold it (`elmPartiallyObscured`,
+      // reason 1 in docs/contrast-undecided-research.md), and a heading's box is its line box.
+      // At `leading-tight` that is 37.5px; Iowan Old Style — first in `--font-serif`, and what a
+      // Mac draws — stands 41px, 2px proud at the top and 1.5px at the bottom. So the control
+      // fired on CI's Linux, where the serif is shorter, and came back undecided on a Mac.
+      //
+      // So it walks up to the first ancestor that paints anything — the one axe itself resolves
+      // for this heading on the unbroken screen, which the clean run just before this proves it
+      // can — and moves only the text. A backdrop that is not one opaque colour is not a pair
+      // this can state, and the control fails as broken rather than guess.
+      let ground = null;
+      for (let el = h1; el && ground === null; el = el.parentElement) {
+        const painted = getComputedStyle(el).backgroundColor;
+        if (painted !== "rgba(0, 0, 0, 0)") ground = { painted, by: el.tagName.toLowerCase() };
+      }
+      const channels = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(ground?.painted ?? "");
+      if (!channels) return null;
+      // Three steps of 255 off each channel, towards whichever side has room.
+      const near = channels.slice(1).map((c) => (Number(c) >= 3 ? Number(c) - 3 : Number(c) + 3));
+      h1.style.color = `rgb(${near.join(", ")})`;
+      const now = getComputedStyle(h1).color;
+      return now === `rgb(${near.join(", ")})` && now !== was
+        ? `the <h1> was repainted ${was} → ${now}, on the ${ground.painted} its <${ground.by}> paints`
         : null;
     },
   },
@@ -281,7 +297,16 @@ async function proveLive(browser) {
     const changed = await page.evaluate(control.breaks);
 
     // 3. And the checker sees it.
-    const seen = changed === null ? false : failed(await audit(page)).includes(control.rule);
+    const after = changed === null ? null : await audit(page);
+    const seen = after !== null && failed(after).includes(control.rule);
+
+    // **When it does not, whether it looked and could not tell** (#421, turned on the controls).
+    // "Did not report" used to be the whole line, and it reads as *axe missed this*; twice now
+    // it has been axe declining, with a reason it had already handed over.
+    const undecided =
+      after === null || seen
+        ? []
+        : (after.incomplete.find((r) => r.id === control.rule)?.nodes ?? []).map(undecidedReason);
 
     // The whole case for `best-practice`, measured on a real broken builder screen.
     const wcagSilent =
@@ -289,7 +314,7 @@ async function proveLive(browser) {
         ? !failed(await audit(page, { tags: WCAG_TAGS })).includes(control.rule)
         : null;
 
-    outcomes.push({ ...control, changed, cleanBefore, seen, wcagSilent });
+    outcomes.push({ ...control, changed, cleanBefore, seen, undecided, wcagSilent });
     await page.close();
   }
 
@@ -436,6 +461,9 @@ function report({ controls, empty, gone }) {
       log(`      ${c.changed}`);
       if (!c.cleanBefore) log(`      but the unbroken screen already failed ${c.rule}`);
       if (!c.seen) log(`      and the checker did not report ${c.rule}`);
+      if (c.undecided.length > 0) {
+        log(`      it came back undecided instead: ${[...new Set(c.undecided)].join(", ")}`);
+      }
       if (c.wcagSilent === true) log(`      and it is invisible under the WCAG tags alone`);
       if (c.wcagSilent === false) log(`      but the WCAG tags alone caught it too`);
     }

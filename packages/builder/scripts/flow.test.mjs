@@ -20,9 +20,9 @@
  * proves nothing about a route that skips a screen.**
  */
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { flowFrames, missing } from "./census.mjs";
-import { stepName, walkFlow } from "./flow.mjs";
+import { SETTLE_LIMIT, settle, stepName, walkFlow } from "./flow.mjs";
 
 /** The two steps in the real `ANSWERS` that need nothing typed, so the stub stays a stub. */
 const SKIPPABLE = {
@@ -135,5 +135,92 @@ describe("the route says so when it stops early (#336)", () => {
       "01-do-you-have-a-logo-arrive",
       "02-where-else-are-you-online-arrive",
     ]);
+  });
+});
+
+/**
+ * **`settle` reads the screen, not only the clock.**
+ *
+ * The frame this is for: a browser's first launch after install was late with its first frame,
+ * `<main>`'s fade-in had not started when the 400ms ran out, and `desktop/01-…-arrive.png` came
+ * out pure white while the walk read the heading off the same document and carried on.
+ *
+ * **Still no browser.** What `settle` runs in the page is one function over
+ * `document.getAnimations()`, so the stub page runs that same function against a document that
+ * holds whatever animations the case needs — the function under test is the real one.
+ */
+describe("settle waits for what is still moving, and refuses what never stops", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  /** `<main>`'s fade-in, mid-flight unless the case says otherwise. */
+  const fade = (over = {}) => ({
+    playState: "running",
+    pending: false,
+    animationName: "fade-in",
+    effect: { target: { tagName: "MAIN" }, getComputedTiming: () => ({ endTime: 320 }) },
+    finished: new Promise(() => {}),
+    ...over,
+  });
+
+  const pageHolding = (animations) => {
+    vi.stubGlobal("document", { getAnimations: () => animations });
+    return { waitForTimeout: async () => undefined, evaluate: async (fn, arg) => fn(arg) };
+  };
+
+  it("hands on a screen with nothing moving — the silence the other cases are measured against", async () => {
+    await expect(settle(pageHolding([]))).resolves.toBeUndefined();
+    await expect(
+      settle(pageHolding([fade({ playState: "finished", finished: Promise.resolve() })])),
+    ).resolves.toBeUndefined();
+  });
+
+  it("holds a screen whose fade is still running until the fade is over", async () => {
+    let finish;
+    const finished = new Promise((resolve) => (finish = resolve));
+    let handedOn = false;
+    const settling = settle(pageHolding([fade({ finished })])).then(() => (handedOn = true));
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(handedOn, "the 400ms has passed and the fade has not: it must still be waiting").toBe(
+      false,
+    );
+
+    finish();
+    await settling;
+    expect(handedOn).toBe(true);
+  });
+
+  it("counts a fade that has not started yet — the cold browser's case — as still moving", async () => {
+    let finish;
+    const finished = new Promise((resolve) => (finish = resolve));
+    let handedOn = false;
+    const notStarted = fade({ playState: "running", pending: true, finished });
+    const settling = settle(pageHolding([notStarted])).then(() => (handedOn = true));
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(handedOn).toBe(false);
+    finish();
+    await settling;
+  });
+
+  it("refuses a screen that never stops moving, and names what was moving", async () => {
+    vi.useFakeTimers();
+    const refusal = expect(settle(pageHolding([fade()]))).rejects.toThrow(
+      /still moving 5s after it should have settled \(fade-in on <main>\)/,
+    );
+    await vi.advanceTimersByTimeAsync(SETTLE_LIMIT);
+    await refusal;
+  });
+
+  it("is not held by an animation that is paused, endless, or cancelled", async () => {
+    const paused = fade({ playState: "paused" });
+    const endless = fade({
+      effect: { target: { tagName: "SPAN" }, getComputedTiming: () => ({ endTime: Infinity }) },
+    });
+    const cancelled = fade({ finished: Promise.reject(new Error("cancelled")) });
+    await expect(settle(pageHolding([paused, endless, cancelled]))).resolves.toBeUndefined();
   });
 });
