@@ -141,10 +141,9 @@ export function ColourQuestion({
           <li key={swatch.hex}>
             <button
               type="button"
-              // The picked mark is `theme.css`'s one `picked` (#192) — the same mark the preset
-              // rows, the hours segments and the language list take. This is the control it was
-              // shaped around: the only picked thing in the tool with a fill of its own, which is
-              // why the mark brings a clearing of ground with it rather than being laid on ink.
+              // The chosen swatch takes `theme.css`'s `picked` tick — ground-coloured, laid on the
+              // colour. Everything else that shows a choice stands on the ground and takes a shade
+              // (`chosen`); a swatch has a fill of its own, so it is the one control with a mark.
               // Its hairline turns to ink under the pointer, as every outlined thing's does (#370).
               className="size-12 rounded-full border border-rule enabled:hover:border-ink aria-pressed:picked"
               data-swatch

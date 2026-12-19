@@ -252,52 +252,46 @@ export function HoursQuestion({
               <div className="flex items-center justify-between gap-3">
                 <span className="text-base">{DAY_NAMES[day]}</span>
                 {/*
-                 * **A pill, with hairlines between its three segments** (#375). The walk read the
-                 * old group — three words in a `rounded-sm` box, no dividers — as unstyled: the
-                 * chosen segment's `picked` ring sat as a heavy black rectangle around one word,
-                 * with nothing to say the other two were segments at all. The ring is drawn with
-                 * `border-radius: inherit`, so what shape the mark takes is decided *here*, by
-                 * the segment's own radius: on a `rounded-full` segment inside a `rounded-full`
-                 * group it is a pill inside a pill, which is what a chosen segment looks like —
-                 * the same way a swatch's ring is a circle because the swatch is. `full` is one
-                 * of the tool's two radius steps (B-38), so no third step arrives with this.
-                 * The rounded box was built and photographed too (on #375's PR): softer corners, but
-                 * still a rectangle drawn around a word, still read as focus rather than choice.
+                 * **A square-cornered group with hairlines between its three segments, and the
+                 * chosen one shaded.** Two earlier shapes are on the record. #375 made the group a
+                 * pill because the `picked` ring inside a `rounded-sm` box read as a rectangle
+                 * drawn around a word — focus, not choice. The owner then saw the pill, the box
+                 * and this side by side and ruled against the ring itself: a shape drawn *inside*
+                 * a segment is the part that reads wrong, whatever its corners. With the ring
+                 * gone the reason for the pill goes with it, and the group takes the radius every
+                 * other control on the ground has.
                  */}
                 <div
                   role="radiogroup"
                   aria-label={DAY_NAMES[day]}
-                  className="flex shrink-0 divide-x divide-rule rounded-full border border-rule"
+                  className="flex shrink-0 divide-x divide-rule rounded-sm border border-rule"
                 >
                   {MODES.map(({ mode, label }) => (
                     <label
                       key={mode}
                       /*
-                       * The chosen segment takes `theme.css`'s one `picked` mark (#192) — the same
-                       * inset ink ring the swatches and the preset rows take.
+                       * The chosen segment takes `theme.css`'s `chosen` shade — the same fill the
+                       * preset rows and the language list take.
                        *
-                       * **It used to be a solid ink fill**, which cost twice. It made every day's
-                       * untouched default — all seven start on "Not shown" — the strongest object
-                       * on a screen whose one real action, `Continue`, then sat disabled and pale
-                       * beneath them (§4, §6; design change 3, which is why this fill moves here
-                       * rather than there). And being a square fill inside a `rounded-sm`
-                       * container, it overran the container's own corners at either end of the
-                       * row. A mark drawn inside the segment cannot: it follows the radius and
-                       * stops 4px short of the edge, so nothing needs clipping.
+                       * **It was a solid ink fill once, and this is not that coming back.** Ink
+                       * made every day's untouched default — all seven start on "Not shown" — the
+                       * strongest object on a screen whose one real action is `Continue` (§4, §6;
+                       * design change 3). The shade is `rule` — quiet enough that seven of them
+                       * do not outrank the button. What that costs in contrast, and that the
+                       * owner chose it knowing, is written once on `chosen` in `theme.css`.
                        *
-                       * **Deliberately no `overflow-hidden` on the group**, which is the other fix
-                       * the change list offered for that overrun. There is no longer anything to
-                       * clip, and an ancestor's clip would eat a focus ring drawn *outside* a
-                       * segment — which is exactly where #179 put focus.
+                       * **The end segments round their outer corners** so the fill follows the
+                       * group's own, and there is **deliberately no `overflow-hidden` on the
+                       * group**: an ancestor's clip would eat a focus ring drawn *outside* a
+                       * segment, which is exactly where #179 put focus.
                        *
                        * **The focus ring is on this label and it takes no class to put it here**
                        * (#188). The radio below is `sr-only`, so `:focus-visible` matches a
-                       * clipped 1px box and the ring is clipped away with it — the one control in
-                       * the tool with no working focus treatment at all. `theme.css`'s base rule
-                       * forwards the ring to the label that hides its own control, so the ring is
-                       * still spelled once and a future segmented control gets it for free.
+                       * clipped 1px box and the ring is clipped away with it. `theme.css`'s base
+                       * rule forwards the ring to the label that hides its own control, so the
+                       * ring is still spelled once and a future segmented control gets it for free.
                        */
-                      className="tap flex items-center rounded-full px-3 text-sm has-checked:picked"
+                      className="tap flex items-center px-3 text-sm first:rounded-s-sm last:rounded-e-sm has-checked:chosen"
                     >
                       <input
                         type="radio"

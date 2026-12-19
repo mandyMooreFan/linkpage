@@ -595,7 +595,7 @@ describe("the native controls, in the tool's ink", () => {
    * screen where the owner is choosing colours. Same fix, same shape of guard.
    */
   it("has no raw radio left in the markup that anyone can see", () => {
-    // The hours step's day modes are `sr-only` radios inside a label wearing `picked` (§7.10):
+    // The hours step's day modes are `sr-only` radios inside a label wearing `chosen` (§7.10):
     // there is no native rendering to put in ink, so a hidden radio may stay raw. Only a hidden
     // one — the exemption is the class, not the file.
     const offenders = others("./Radio.tsx").flatMap(([path, text]) =>
@@ -1543,27 +1543,34 @@ describe("the two lists that are the same list twice (B-46)", () => {
 });
 
 /**
- * One way of showing a picked option. `SPEC.md` §7.4, §6; design change 5 (#192).
+ * How a chosen option is shown. `SPEC.md` §7.4, §6; design change 5 (#192), and the owner's ruling
+ * on the hours step that followed it.
  *
  * Five treatments used to say *this one*: a ring on the colour swatches, a border plus a
  * bracket-valued inset shadow on the preset rows, a solid ink fill on the hours segments, bold
- * text on the language list, and the same outline again on the style swatches — six sites, no two
- * of which agreed, and a seventh carrying the preset recipe's pressed classes on a button that is
- * never pressed. **A sixth treatment is exactly the kind of thing that arrives one file at a
- * time**, so the rule is guarded by reading the sources rather than by care: every selection
- * variant in the builder resolves to `picked`, and `picked` is written once, in `theme.css`.
+ * text on the language list, and the same outline again on the style swatches. #192 made them one
+ * ring, `picked`. The owner then ruled that a shape drawn *inside* a control reads as a second
+ * control, and chose twice: **a shade, `chosen`, for anything that stands on the ground, and a
+ * tick for a swatch**, which has a fill of its own that a shade cannot be laid over. The tick
+ * kept the name `picked`.
+ *
+ * **A third treatment is exactly the kind of thing that arrives one file at a time**, so the rule
+ * is guarded by reading the sources rather than by care: every selection variant in the builder
+ * resolves to one of the two, which one is decided by whether the control is a swatch, and each is
+ * written once, in `theme.css`.
  *
  * **Selection is inside; focus is outside** (#179's decision, variant A) — and the assertion that
  * actually protects that is the one about the *property*. B-35's swatch drew selection and focus
  * as the same `outline` in two colours, and moving selection's offset inside does not fix it: a
  * utility beats `@layer base`, so the picked outline still replaces the focus outline on the one
  * control that is both, and the ring still vanishes silently. `picked` therefore draws on its own
- * pseudo-element and touches the control's `outline` not at all, which leaves focus free to be
- * whatever #188 decides. **If a later hand moves the mark back onto `outline`, this goes red**,
- * which is the whole point — the failure it is guarding against is invisible in every test that
- * only renders a chosen control, because it only appears when the control is also focused.
+ * pseudo-element and `chosen` is a fill; neither touches the control's `outline`, which leaves
+ * focus free to be whatever #188 decides. **If a later hand moves either mark onto `outline`, this
+ * goes red**, which is the whole point — the failure it is guarding against is invisible in every
+ * test that only renders a chosen control, because it only appears when the control is also
+ * focused.
  */
-describe("the one picked state", () => {
+describe("the two ways a choice is shown", () => {
   /** Every `aria-pressed:` / `has-checked:` utility written anywhere in the builder. */
   const marks = (): [string, string][] =>
     Object.entries(sources)
@@ -1574,31 +1581,90 @@ describe("the one picked state", () => {
         ),
       );
 
-  it("is the only treatment any selection variant resolves to", () => {
+  /** The files that draw a swatch grid — the flow's and the list's. */
+  const drawsSwatches = (path: string): boolean => code(sources[path]!).includes("data-swatch");
+
+  it("are the only treatments any selection variant resolves to", () => {
     const offenders = marks()
-      .filter(([, token]) => token !== "picked")
+      .filter(([, token]) => token !== "picked" && token !== "chosen")
       .map(([path, token]) => `${path}: ${token}`);
     expect(offenders).toEqual([]);
   });
 
-  it("is carried by every control that shows a choice", () => {
-    const bare = [...new Set(marks().map(([path]) => path))].filter(
-      (path) => !/(?:aria-pressed|has-checked):picked\b/.test(code(sources[path]!)),
-    );
+  it("gives the tick to a swatch and the shade to everything else", () => {
+    const misplaced = marks()
+      .filter(([path, token]) => token !== (drawsSwatches(path) ? "picked" : "chosen"))
+      .map(([path, token]) => `${path}: ${token}`);
     expect(
-      bare,
-      "a selection variant that does not reach for `picked` is a sixth treatment",
+      misplaced,
+      "a mark drawn on a row, or a shade over a colour, is the treatment the owner ruled against",
     ).toEqual([]);
   });
 
-  it("is written in more than one place, so the rules above cannot pass by finding none", () => {
-    // The two swatch grids, the preset rows, the hours segments, the language list.
-    const sites = marks().filter(([, token]) => token === "picked");
-    expect(sites.length).toBeGreaterThanOrEqual(5);
+  it("are written in more than one place, so the rules above cannot pass by finding none", () => {
+    // The two swatch grids; then the preset rows, the hours segments, the language list.
+    expect(marks().filter(([, token]) => token === "picked")).toHaveLength(2);
+    expect(marks().filter(([, token]) => token === "chosen").length).toBeGreaterThanOrEqual(3);
   });
 
-  it("is defined once, in the one stylesheet", () => {
+  it("are each defined once, in the one stylesheet", () => {
     expect([...theme.matchAll(/@utility picked\b/g)]).toHaveLength(1);
+    expect([...theme.matchAll(/@utility chosen\b/g)]).toHaveLength(1);
+  });
+
+  /** The `@utility chosen { … }` block, braces balanced one level deep for its nested rules. */
+  const chosenRule = (): string =>
+    /@utility chosen \{(?:[^{}]|\{[^{}]*\})*\}/.exec(theme)?.[0] ?? "";
+
+  it("shades with a fill, and leaves the outline to focus", () => {
+    expect(chosenRule()).toMatch(/background-color:\s*var\(--color-rule\)/);
+    expect(chosenRule(), "a chosen control must not set an outline").not.toMatch(/outline/);
+    expect(chosenRule(), "nothing is drawn inside a chosen control").not.toMatch(
+      /::(?:after|before)/,
+    );
+  });
+
+  it("keeps its shade under the pointer, where a row's own hover fill would take it back", () => {
+    expect(chosenRule()).toMatch(/&:enabled:hover/);
+  });
+
+  /**
+   * **The owner's call, held as a number rather than as a floor.** SC 1.4.11 asks 3:1 of a state
+   * indicator against what it sits beside. `rule` on the ground is 1.31:1 and `control-edge`, the
+   * next step, is 3.07; both were photographed on the hours step and the owner chose `rule`,
+   * because seven of the darker blocks outranked `Continue` on a phone. So this does not assert a
+   * pass. It asserts the shortfall is the one that was agreed to — **if the shade or the ground
+   * moves, this goes red and whoever moved it reads `chosen`'s comment before deciding again** —
+   * and that the words on the shade, which the owner did not trade away, still clear §3.3's 4.5.
+   */
+  it("is the shade the owner chose, at the contrast they chose it at", () => {
+    const token = (name: string): Rgb => {
+      const hex = new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`).exec(theme)?.[1];
+      const parsed = hex === undefined ? null : parseHex(hex);
+      expect(parsed, `--color-${name}`).not.toBeNull();
+      return parsed!;
+    };
+    const [shade, ground, ink, quiet, darker] = [
+      token("rule"),
+      token("ground"),
+      token("ink"),
+      token("ink-quiet"),
+      token("control-edge"),
+    ];
+
+    expect(contrastRatio(shade, ground)).toBeCloseTo(1.31, 2);
+    expect(contrastRatio(darker, ground), "the step that was turned down").toBeGreaterThanOrEqual(
+      3,
+    );
+
+    expect(contrastRatio(ink, shade), "words on the shade").toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrastRatio(quiet, shade),
+      "why a chosen row's quiet line steps up to ink",
+    ).toBeLessThan(4.5);
+    expect(chosenRule(), "everything on the shade is ink").toMatch(
+      /& \* \{\s*color:\s*var\(--color-ink\)/,
+    );
   });
 
   /** The `@utility picked { … }` block, braces balanced one level deep for the `&::after`. */
@@ -1606,8 +1672,13 @@ describe("the one picked state", () => {
     /@utility picked \{(?:[^{}]|\{[^{}]*\})*\}/.exec(theme)?.[0] ?? "";
 
   it("marks the inside", () => {
-    expect(pickedRule(), "the mark is drawn within the control's own bounds").toMatch(
-      /inset:\s*\d/,
+    // The tick's box is placed from the swatch's own centre and is smaller than the swatch, so it
+    // cannot reach the edge — which is where focus is drawn.
+    expect(pickedRule(), "the mark is placed inside the control").toMatch(/position:\s*absolute/);
+    expect(pickedRule()).toMatch(/top:\s*\d+%/);
+    expect(pickedRule()).toMatch(/left:\s*50%/);
+    expect(pickedRule(), "a ring inside a swatch is what the owner ruled against").not.toMatch(
+      /inset:|border-radius/,
     );
   });
 
@@ -1633,30 +1704,25 @@ describe("the one picked state", () => {
   });
 
   /**
-   * SC 1.4.11 asks the same 3:1 of a state indicator that it asks of a focus ring, and the mark is
-   * ink. Against the ground it clears comfortably; laid straight onto the owner's colour it does
-   * not, on most of the twelve — `#c2185b` sits at 2.88 and `#4527a0` at 1.64. **That is what the
-   * ring of ground around the mark is for**, and it is the reason the same mark can be used on a
-   * filled swatch and on a bare row without one of them being a special case.
+   * SC 1.4.11 asks the same 3:1 of a state indicator that it asks of a focus ring. The ring this
+   * replaced was ink, which fails on most of the twelve (`#4527a0` is 1.64), and so carried a
+   * clearing of ground around itself. **The tick is the ground colour and is laid straight onto
+   * the swatch**, which clears 3:1 on every one of the twelve — and that is only safe because the
+   * twelve are the only swatches there are. A thirteenth colour, or a lighter one, meets this.
    */
-  it("draws its mark against the ground, never straight onto a brand colour", () => {
-    const ink = parseHex("#1f1b16"); // --color-ink
+  it("draws a ground-coloured tick that reads on every one of the twelve", () => {
     const ground = parseHex("#faf7f2"); // --color-ground
-    expect(ink).not.toBeNull();
     expect(ground).not.toBeNull();
-    expect(contrastRatio(ink!, ground!)).toBeGreaterThanOrEqual(3);
-    expect(pickedRule(), "the mark carries its own clearing").toMatch(
-      /outline:\s*\d+px solid var\(--color-ground\)/,
+    expect(pickedRule(), "the tick is two borders, in the ground colour").toMatch(
+      /border:\s*solid var\(--color-ground\)/,
     );
+    expect(pickedRule(), "nothing is cleared out of the swatch around it").not.toMatch(/outline/);
 
-    const legibleOnTheColour = BRAND_SWATCHES.filter((swatch) => {
+    const tooFaint = BRAND_SWATCHES.filter((swatch) => {
       const hex = parseHex(swatch.hex);
-      return hex !== null && contrastRatio(ink!, hex) >= 3;
-    });
-    expect(
-      legibleOnTheColour.length,
-      "if this ever reaches twelve the clearing is free to go — until then it is load-bearing",
-    ).toBeLessThan(BRAND_SWATCHES.length);
+      return hex === null || contrastRatio(ground!, hex) < 3;
+    }).map((swatch) => swatch.name);
+    expect(tooFaint).toEqual([]);
   });
 
   it("reaches both swatch grids, which are one field with two callers", () => {
@@ -2254,9 +2320,10 @@ describe("the stray sweep (design change 12)", () => {
     it("is the same step the rest of the tool already used", () => {
       // `rounded-2xl` was 1rem — 8× the radius of everything it sat above, and the only step in
       // the builder that was neither `rounded-sm` nor a circle. So the whole tool is asserted,
-      // rather than the two overlays in isolation: `sm` for a box, `full` for a circle (and, since
-      // #375, for §7.10's pill of day segments), nothing else, and a third step arrives here by
-      // name with the file that introduced it.
+      // rather than the two overlays in isolation: `sm` for a box, `full` for a circle (a swatch,
+      // the progress bar's ends), nothing else, and a third step arrives here by name with the
+      // file that introduced it. §7.10's day segments were a pill between #375 and the owner's
+      // ruling for the shade; they are `sm` again.
       const steps = [
         ...new Set(everySource().flatMap(([, text]) => classLists(text).flatMap(radiusSteps))),
       ].sort();

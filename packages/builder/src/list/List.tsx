@@ -861,20 +861,19 @@ function LangRow({
               <button
                 type="button"
                 /*
-                 * The chosen language takes the one `picked` mark rather than going bold (#192).
+                 * The chosen language takes the `chosen` shade rather than going bold (#192).
                  * Bold said "chosen" nowhere else in the tool, and on a list whose whole job is to
                  * show each language *in its own language* it changed the specimen it was pointing
                  * at — the sample line is the answer, and setting it in a second weight misreports
                  * it. §2 keeps the builder to two weights, and this was a third meaning for one.
                  *
-                 * **`px-3` is the room the mark needs, and it is this row's alone** rather than
-                 * `ROW_BUTTON`'s: the picker is the only row in the family that is ever chosen,
-                 * and B-43's spec is about what separates rows and how much padding sits inside
-                 * them vertically, which this does not touch. Without it the ring would be ruled
-                 * straight through the first letter of the name. The hairlines are `ROW_LIST`'s
-                 * and still run the full width, so only the text moves.
+                 * **`px-3` is this row's alone** rather than `ROW_BUTTON`'s: the picker is the
+                 * only row in the family that is ever chosen, and a shaded row whose words start
+                 * flush against the shade's edge reads as a highlight laid over text rather than
+                 * as a row. The hairlines are `ROW_LIST`'s and still run the full width, so only
+                 * the text moves.
                  */
-                className={`${ROW_BUTTON} px-3 aria-pressed:picked`}
+                className={`${ROW_BUTTON} px-3 aria-pressed:chosen`}
                 lang={choice.tag}
                 aria-pressed={listedKey(value) === choice.tag}
                 onClick={() => {

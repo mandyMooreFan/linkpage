@@ -266,38 +266,38 @@
 }
 
 /**
- * One way of showing a picked option (`SPEC.md` §6, §7.4; design change 5, #192).
+ * The tick that says *this one* on a colour swatch (`SPEC.md` §6, §7.4).
  *
  * Five treatments used to say *this one*: a ring on the colour swatches, a border plus a
  * bracket-valued inset shadow on the preset rows, a solid ink fill on the hours segments, bold
- * text on the language list, and the swatch outline again on the style step. Six sites, no two of
- * which agreed. This is the one, and `controls.test.ts` reads the sources to keep it the one.
+ * text on the language list, and the swatch outline again on the style step. #192 made them one
+ * mark — an ink ring set inside the control, with a ring of ground around it — and named it
+ * `picked`. The owner then ruled against a shape drawn inside a control, and chose twice: a shade
+ * for anything that stands on the ground (`chosen`, below), and **a tick for a swatch**, which has
+ * a fill of its own that a shade cannot be laid over. `picked` is that tick now, and the two
+ * swatch grids are the only things that take it; `controls.test.ts` reads the sources to keep it
+ * so.
  *
- * **Selection marks itself inside the control; focus sits outside it** — #179's decision. Geometry
- * is what separates the two, not hue, so a control that is both chosen and focused shows both
- * marks at once. Before this, a chosen swatch and a focused one drew the *same* rectangle in two
- * colours; the selection utility won the cascade, and reaching a chosen swatch by keyboard put the
- * focus ring out entirely.
+ * **Selection marks itself inside the control; focus sits outside it** — #179's decision, and the
+ * tick keeps it. Geometry is what separates the two, not hue, so a swatch that is both chosen and
+ * focused shows both marks at once.
  *
- * **So the mark is drawn on a pseudo-element, and this is the load-bearing part.** Simply moving
- * the selection outline inside — `outline-offset: -4px` on the control itself — looks like it
- * fixes B-35 and does not: a utility beats `@layer base`, so the picked outline still replaces the
- * focus outline on the one element, and the ring still vanishes on exactly the control that is
- * both. The two marks cannot share the `outline` property on the same box at all. Giving selection
- * its own box leaves `outline` free for whatever #188 does with focus, at any offset and in any
- * colour, and nothing here has to know.
+ * **So the mark is drawn on a pseudo-element, and this is the load-bearing part.** A utility beats
+ * `@layer base`, so a selection mark that used the control's own `outline` would replace the focus
+ * outline on exactly the control that is both. Giving selection its own box leaves `outline` free
+ * for whatever #188 does with focus, at any offset and in any colour, and nothing here has to know.
  *
- * **A ring rather than a fill, a border or a shadow.** It moves no layout, it follows the control's
- * own radius — so a circular swatch gets a circular mark — and it cannot overrun a rounded
- * container the way the hours step's square fill did at either end of its row. It is also quiet
- * enough that seven untouched defaults on the hours step stop being the strongest objects on a
- * screen whose one real action is `Continue` (§4, §6; design change 3).
+ * **The tick is ground-coloured, laid straight onto the colour.** The ring it replaces was ink and
+ * needed a clearing of ground around it, because ink on `#4527a0` is 1.64:1; that clearing cost
+ * the chosen swatch most of its colour and was the circle-inside-a-circle the owner disliked. The
+ * ground on the twelve runs from **4.80:1** (Forest) to 9.58 (Violet), over SC 1.4.11's 3:1 on
+ * every one, so the tick needs no clearing and the swatch keeps all of its colour. Only the twelve
+ * named colours are ever swatches — a typed colour is shown in its own box — so there is no light
+ * colour for a light tick to vanish on.
  *
- * **The mark carries its own clearing.** The ground ring outside it is invisible on every control
- * that stands on the ground already, and is the whole reason the mark works on the one control
- * with a fill of its own: ink laid straight onto `#4527a0` is 1.64:1, and SC 1.4.11 asks 3:1 of a
- * state indicator exactly as it does of a focus ring. It costs the picked swatch a few pixels of
- * its colour and buys the same mark on all twelve.
+ * **It is two borders of a turned box, not a picture.** A border survives forced colours, where a
+ * background or a mask is thrown away; it needs no image and no second file; and at 3px it is as
+ * heavy as a mark this small has to be to read at a glance.
  */
 @utility picked {
   position: relative;
@@ -305,11 +305,58 @@
   &::after {
     content: "";
     position: absolute;
-    inset: 4px;
-    border: 2px solid var(--color-ink);
-    border-radius: inherit;
-    outline: 4px solid var(--color-ground);
+    top: 46%;
+    left: 50%;
+    width: 0.5rem;
+    height: 1rem;
+    border: solid var(--color-ground);
+    border-width: 0 3px 3px 0;
+    translate: -50% -50%;
+    rotate: 45deg;
     pointer-events: none;
+  }
+}
+
+/**
+ * The shade that says *this one* on a control that stands on the ground (`SPEC.md` §6, §7.4).
+ *
+ * `picked` above was the one mark for every choice (#192). The owner then saw it beside a shaded
+ * choice on the hours step and ruled for the shade as the pattern: a ring or a box drawn *inside*
+ * a control reads as a second control. So a row or a segment that is chosen is **filled**, and
+ * `picked` keeps only the two swatch grids, where the control already has a fill of its own and a
+ * shade cannot be laid over it.
+ *
+ * **The shade is `rule`, and that was the owner's call with the number in front of them.** Both
+ * were built and photographed on the real hours step, at both of §7.6's sizes. `control-edge` is
+ * the lightest warm step that reaches SC 1.4.11's 3:1 against the ground of the unchosen
+ * neighbours (3.07); `rule` is **1.31:1** and does not. The owner chose `rule`: seven
+ * `control-edge` blocks above `Continue` on a phone were the strongest objects on the screen,
+ * which is design change 3's complaint about the old ink fill over again. **So the shade alone
+ * does not carry the state for someone who cannot see a 1.31:1 difference** — the radios and
+ * `aria-pressed` underneath still do, for anything that reads them. `controls.test.ts` holds the
+ * number as measured rather than as a floor, so a later hand that darkens or lightens the shade
+ * meets this paragraph first.
+ *
+ * `rule` is also the fill of a `Continue` that cannot be pressed yet, and (at 40%) of a row under
+ * the pointer. The first is told apart by its words being `ink-quiet`; the second is why the
+ * hovered states are spelled below.
+ *
+ * **Everything on the shade is ink.** `ink-quiet` on it is 4.28:1, under §3.3's 4.5 for text, so
+ * a chosen row's second line steps up to ink with the rest (12.25:1).
+ *
+ * **Hover does not take the shade back.** A row's own hover fill is a later, more specific rule
+ * than a bare utility, so the hovered states are spelled here too.
+ */
+@utility chosen {
+  &,
+  &:hover,
+  &:enabled:hover {
+    background-color: var(--color-rule);
+  }
+
+  &,
+  & * {
+    color: var(--color-ink);
   }
 }
 
