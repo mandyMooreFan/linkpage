@@ -239,9 +239,9 @@ describe("the segment carries the focus ring the radio cannot (#188)", () => {
     open();
     const label = state("Monday", "Open").parentElement;
     expect(label?.className).not.toMatch(/\bfocus/);
-    // And it still carries the one selection mark, which is drawn on a pseudo-element (#192) —
-    // so the chosen segment and the reached segment are never competing for `outline`.
-    expect(label?.className).toContain("has-checked:picked");
+    // And it carries the `chosen` shade, which is a fill — so the chosen segment and the reached
+    // segment are never competing for `outline`.
+    expect(label?.className).toContain("has-checked:chosen");
   });
 });
 

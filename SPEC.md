@@ -2059,6 +2059,25 @@ in the row (#370); it is first now, still never a submit. A review-list row has 
 `Save` and escape stand at the right edge. _Measured_ on the tagline screen (`layout.e2e.ts`): the
 three edges at 1440, the three heights and `Back`'s hairline, the fill's colour, the Tab order, and
 at 390 that the row stays inside the column.
+**A chosen option is shaded, and nothing is drawn inside it.** #192 gave every choice one mark, an
+ink ring set inside the control. The owner saw that ring beside a shaded choice on the hours step —
+as a pill and as a box — and ruled for the shade as the pattern: a shape drawn inside a control reads
+as a second control. So wherever the owner picks one option from a list of words — the kind of
+business, a day's `Open · Closed · Not shown`, the page's language — the chosen one takes a fill of
+the rule colour, its words all in ink, and the control keeps the square corner every other control on
+the ground has. **The shade is the lighter of two that were photographed, and it is under the 3:1 that
+§3.3 and SC 1.4.11 ask of a state indicator**: 1.31:1 against the ground, where the next step darker
+reaches 3.07. The owner chose it with both on the real screen at both of §7.6's sizes — seven of the
+darker blocks stood above `Continue` on a phone as the strongest things on the screen — so this is a
+known shortfall, not an oversight; the radios and pressed states underneath still say which is chosen
+to anything that reads them. **A chosen colour is ticked.** A swatch has a fill
+of its own, so a shade cannot be laid over it; it takes a tick in the ground colour, laid straight on
+the swatch, which keeps all of its colour. The ring it replaces needed a clearing of ground around it
+and was the circle inside a circle the owner disliked. The tick reads at 4.80:1 or better on each of
+the twelve, and only the twelve are ever swatches — a typed colour is shown in its own box. _Measured_ —
+`controls.test.ts` reads the sources: every row or segment that shows a choice takes the shade, only a
+swatch takes the tick, each is written once, the shade's contrast is held at the number above, and the
+tick clears 3:1 on all twelve.
 **And on a screen of its own, the row stays in view when the screen is taller than the viewport**
 (#383, spec-pass finding 10). It holds at the foot of the viewport, 16 px off the edge, over the
 ground with 16 px of fade above it so what scrolls under dims into the row rather than being cut,
@@ -2429,11 +2448,11 @@ question with seven parts, not seven questions (§7.2).
 
 - **Each day is one line**: the day, then a segmented control showing all three of §2.3's states at once —
   **`Open · Closed · Not shown`**. There is no `<select>`. Three states that need no opening is what makes
-  a closed or an unshown day cost a line rather than a block. **The control is a pill with a hairline
-  between its segments, and the chosen segment wears §7.4's one `picked` ring** (#375): the ring follows
-  the segment's own radius, so it is a pill inside the pill — the way a chosen swatch's ring is a circle
-  — rather than the rectangle around one word that the desktop walk read as unstyled. The radios
-  underneath are hidden; the segment the owner presses is the label.
+  a closed or an unshown day cost a line rather than a block. **The control is a square-cornered box with a
+  hairline between its segments, and the chosen segment takes §7.4's shade.** It was a pill once (#375),
+  because the ring that marked a choice then read, inside a box, as a rectangle drawn around one word;
+  with the ring gone from here the pill's reason went with it. The radios underneath are hidden; the
+  segment the owner presses is the label.
 - **`Not shown` names the consequence rather than our vocabulary**, because the consequence is a deletion.
   An unspecified day gets no row on the exported page at all, so a customer cannot tell it from a closed
   one. §2.3 leaves the page's silence alone — there it is §7.3 working correctly — but the control has to
