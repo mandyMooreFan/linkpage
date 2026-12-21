@@ -10,7 +10,7 @@ import { ReplaceConfirm } from "../open/index.js";
 import type { Draft } from "../project/index.js";
 import { ROW_OPEN } from "../ui/row.js";
 import { TYPE } from "../ui/type.js";
-import { WEIGHT } from "../ui/Button.js";
+import { ROW_BELOW_WIDE, WEIGHT } from "../ui/Button.js";
 import { filledLabels, quietButtons, textClasses, widthDisagreements } from "../ui/fill.testing.js";
 import { List, MENU_PANEL } from "./List.js";
 import { TYPING_SETTLE_MS } from "../flow/questions/typing.js";
@@ -957,21 +957,26 @@ describe("what leaves, and what arrives (§7.7, §7.8)", () => {
         />,
       );
 
-      // Identified by what it holds rather than by a class or a count: the region out of reach
-      // is the one the bar's Menu is in, and it is the whole of what the page came down over.
-      const region = document.querySelector("[data-menu]")?.closest("[inert]");
-      expect(region).toBeTruthy();
-      expect(region!.contains(document.querySelector("[data-arrival]"))).toBe(true);
-      expect(region!.contains(document.querySelector("[data-row]"))).toBe(true);
+      // Identified by what they hold rather than by a class: what is out of reach is the block
+      // the bar's Menu is in and the block the rows are in — together, the whole of what the
+      // page came down over. They are two blocks since #380, because the drawer stands between
+      // them in the document so that its closed control follows the bar on a phone.
+      const bar = document.querySelector("[data-menu]")?.closest("[inert]");
+      const body = document.querySelector("[data-row]")?.closest("[inert]");
+      expect(bar).toBeTruthy();
+      expect(body).toBeTruthy();
+      expect(body!.contains(document.querySelector("[data-arrival]"))).toBe(true);
 
       // And not the surface the owner is actually looking at, nor the Download it now carries —
       // which is the whole reason #186 moved that button rather than hiding a second copy.
-      expect(region!.contains(drawerRoot())).toBe(false);
-      expect(region!.contains(screen.getByRole("button", { name: "Download" }))).toBe(false);
-      expect(region!.contains(screen.getByRole("button", { name: "Edit your page" }))).toBe(false);
+      for (const region of [bar!, body!]) {
+        expect(region.contains(drawerRoot())).toBe(false);
+        expect(region.contains(screen.getByRole("button", { name: "Download" }))).toBe(false);
+        expect(region.contains(screen.getByRole("button", { name: "Edit your page" }))).toBe(false);
+      }
 
       // Nothing else in the document makes the same claim.
-      expect(outOfReach().filter((el) => el !== region)).toEqual([]);
+      expect(outOfReach().filter((el) => el !== bar && el !== body)).toEqual([]);
     });
 
     it("hands the column back the moment the page comes off the screen", () => {
@@ -1363,5 +1368,46 @@ describe("the page beside the rows shows what is being typed (#373)", () => {
     expect((screen.getByLabelText(/Business name/) as HTMLInputElement).value).toBe(
       "Bakewell Bakers",
     );
+  });
+});
+
+/**
+ * Where the way back to the page stands (#380). `SPEC.md` §7.6.
+ *
+ * The drawer used to be the last thing in the document, after every row and *Anything else?*, so
+ * on a phone its closed control was a scroll to the foot of the whole list. It follows the bar
+ * now. What a document can say about that is order and the one class; that it is inside the
+ * viewport on arrival, and as wide as the column, is `layout.e2e.ts`'s to measure.
+ */
+describe("the way back to the page, on the list (#380)", () => {
+  const closed = (): HTMLElement => {
+    editing(POPULATED, { onDownload: () => {} });
+    fireEvent.click(screen.getByRole("button", { name: "Edit your page" }));
+    return screen.getByRole("button", { name: "See the page" });
+  };
+
+  const follows = (later: Node, earlier: Node): boolean =>
+    Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it("follows the bar and comes before the title and every row", () => {
+    const control = closed();
+    expect(follows(control, screen.getByRole("button", { name: "Menu" }))).toBe(true);
+    expect(follows(control, screen.getByRole("button", { name: "Download" }))).toBe(true);
+    expect(follows(screen.getByRole("heading", { level: 1 }), control)).toBe(true);
+    for (const row of document.querySelectorAll("[data-row]")) {
+      expect(follows(row, control)).toBe(true);
+    }
+  });
+
+  it("spans the row below the breakpoint while it is closed, and is still an outlined button", () => {
+    const control = closed();
+    expect(control.className.split(/\s+/)).toContain(ROW_BELOW_WIDE);
+    expect(control.className).toContain(WEIGHT.secondary);
+  });
+
+  it("fits its words again once the page is up, where it shares a line with Download", () => {
+    editing(POPULATED, { onDownload: () => {} });
+    const control = screen.getByRole("button", { name: "Edit your page" });
+    expect(control.className.split(/\s+/)).not.toContain(ROW_BELOW_WIDE);
   });
 });

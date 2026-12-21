@@ -10,7 +10,7 @@ import {
   URL_PREFIX_CLASS,
   URL_ROW_CLASS,
 } from "./TextInput.js";
-import { WEIGHT, type ButtonWeight } from "./Button.js";
+import { ROW_BELOW_WIDE, WEIGHT, type ButtonWeight } from "./Button.js";
 import { CHECKBOX_CLASS } from "./Checkbox.js";
 import { RADIO_CLASS } from "./Radio.js";
 import { SELECT_CLASS } from "./Select.js";
@@ -885,6 +885,34 @@ describe("one width for every button (B-72)", () => {
     ).toBeDefined();
     expect(classLists(save ?? "").flatMap((one) => one.split(/\s+/))).toContain("mt-4");
     expect(classLists(save ?? "").flatMap(widthsIn), "and none of it is a width").toEqual([]);
+  });
+
+  /**
+   * **The rule has one exception, and it is named rather than spelled** (#380). On the review
+   * list on a phone the drawer's closed control stands on a line of its own under `Menu` and
+   * `Download`, and the owner ruled that it span the row there: a box that fits its words read as
+   * a stray third button beside the two above it. `Button` takes that as `rowBelowWide`, lays
+   * `ROW_BELOW_WIDE` over the weight, and from `wide` up the weight's own `w-fit` is the width
+   * again. **A second call site is a second decision**, so the count is held, and the class may
+   * not be written anywhere but the file that names it — which is what keeps *never respelled on
+   * a button* above true of every call site, this one included.
+   */
+  it("has one named exception: the list's closed drawer control spans the row on a phone", () => {
+    expect(ROW_BELOW_WIDE).toBe("max-wide:w-full");
+
+    const askers = everySource().flatMap(([path, text]) =>
+      buttonElements(text)
+        .filter((element) => /\browBelowWide\b/.test(element))
+        .map(() => path),
+    );
+    expect(askers).toHaveLength(1);
+    expect(askers[0]).toMatch(/preview\/Preview\.tsx$/);
+
+    const spelled = everySource()
+      .filter(([path]) => !/(?:^|\/)Button\.tsx$/.test(path))
+      .filter(([, text]) => code(text).includes(ROW_BELOW_WIDE))
+      .map(([path]) => path);
+    expect(spelled, "the class is `Button`'s to write").toEqual([]);
   });
 
   /**
@@ -2380,6 +2408,10 @@ describe("the stray sweep (design change 12)", () => {
      * `utilities()` strips them before this rule sees a token.
      */
     const REASONED = [
+      // The review list's two rows at `wide`: the bar's, then one that takes whatever the drawer
+      // spanning both needs — two `auto` rows would split it and open a gap under the bar (#380).
+      // Tailwind names no `auto 1fr` template. `List.tsx`.
+      "grid-rows-[auto_1fr]",
       // The drawer beside the question has no height to inherit and states one. `Preview.tsx`.
       "h-[min(80dvh,46rem)]",
       // The sheet bottom-anchored, leaving a strip of veiled list. `DownloadSheet.tsx`.

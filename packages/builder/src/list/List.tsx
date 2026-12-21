@@ -405,32 +405,70 @@ export function List({
 
   return (
     <main
-      className="enter-fade flex min-h-dvh flex-col gap-6 bg-ground p-5 font-serif text-ink wide:flex-row wide:items-start wide:justify-center wide:gap-12 wide:px-8 wide:py-12"
+      /*
+       * **Three blocks in reading order: the bar, the page's drawer, then everything else**
+       * (#380). The drawer used to come last, after every row and after *Anything else?*, which
+       * on a phone put its closed control — *See the page* — a scroll to the foot of the whole
+       * list, with nothing in the viewport to say the page could be brought back. It now stands
+       * directly under the bar: on screen on arrival, and one line below where *Edit your page*
+       * was a tap earlier.
+       *
+       * **A phone stacks them; `wide` is a two-column grid** with the bar and the rest in the
+       * first column and the drawer down the second, which is the picture `wide` always drew:
+       * two equal columns 48px apart, each block at most 32rem and held against the gutter, so
+       * the pair sits centred exactly as two `max-w-lg flex-1` children did.
+       *
+       * **The rows are `auto 1fr`, and that is load-bearing.** The drawer spans both, and with
+       * two `auto` rows a drawer taller than a short list would hand half its extra height to
+       * the bar's row and open a gap under the bar. A flexible second row takes it all.
+       *
+       * **12px between the bar and the control, on a phone** — the `mt-3` on the drawer's block,
+       * the step the drawer's own header keeps between its controls, so the three read as one
+       * group of ways around the screen. The header block below keeps B-44's 32 unchanged.
+       */
+      className="enter-fade flex min-h-dvh flex-col bg-ground p-5 font-serif text-ink wide:grid wide:grid-cols-2 wide:grid-rows-[auto_1fr] wide:items-start wide:gap-x-12 wide:px-8 wide:py-12"
       data-screen="list"
     >
       {/*
-       * `flex-1` (#148): when the rows run short of a phone screen, the drawer's control below
-       * still sits at the bottom edge rather than floating mid-screen. Wide is items-start, so
-       * this changes nothing there.
-       *
-       * **`inert` while the page is over it** (#255). This column is everything the drawer comes
-       * down on top of, so `covered` — the fact `onCover` reports, and the same fact that decides
-       * where Download is — decides whether it is in reach. **One rule, one statement of it, true
-       * at both sizes: what is on the glass is in reach, and what is not, is not.** Wide, the two
-       * sit side by side, `covered` is false and nothing here changes; no width is consulted about
-       * what the owner may do, which is `Preview`'s standing rule.
+       * **`inert` while the page is over it** (#255). The bar and the block below the drawer are
+       * everything the drawer comes down on top of, so `covered` — the fact `onCover` reports,
+       * and the same fact that decides where Download is — decides whether they are in reach.
+       * **One rule, one statement of it, true at both sizes: what is on the glass is in reach,
+       * and what is not, is not.** Wide, the two sit side by side, `covered` is false and nothing
+       * here changes; no width is consulted about what the owner may do, which is `Preview`'s
+       * standing rule.
        *
        * **This is not a modal and not a focus trap** — the argument is on `covered` above, and
        * `DownloadSheet.tsx` is what a modal actually costs here.
        */}
-      <div className="mx-auto w-full max-w-lg flex-1 wide:mx-0 wide:flex-1" inert={covered}>
+      <div
+        className="mx-auto w-full max-w-lg wide:col-start-1 wide:row-start-1 wide:mr-0"
+        inert={covered}
+        data-list-bar
+      >
         <div className="flex items-center justify-between gap-2">
           <Menu onImport={onImport} confirm={importConfirm} error={importError} />
           {/* In the bar whenever the bar is the screen — which is every width but a phone with
               the page up, where it travels into the drawer's header instead. */}
           {!covered && download}
         </div>
+      </div>
 
+      <div className="mx-auto mt-3 w-full max-w-lg wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:mt-0 wide:ml-0">
+        <Preview
+          // What is being typed in an open row, while it is; what is written, otherwise (#373).
+          project={typed ?? draft}
+          onList
+          onCover={setCovered}
+          action={covered ? download : undefined}
+        />
+      </div>
+
+      <div
+        className="mx-auto w-full max-w-lg wide:col-start-1 wide:row-start-2 wide:mr-0"
+        inert={covered}
+        data-list-body
+      >
         {/*
          * **The header's ladder is 32 / 8 / 24 / 24** (B-44). It used to be flat: the bar, the
          * arrival line and the title were all `mt-4` apart, so the status line was grouped
@@ -439,6 +477,10 @@ export function List({
          * got the screen's smallest gap. The 32 sits on this block rather than on either child,
          * so it is the same break whether the line is there or not, and the 8 inside makes the
          * line and the title one object.
+         *
+         * On a phone the drawer's control now stands between the bar and this block (#380), so
+         * the 32 is the break from that control to the title — the same break, from the last of
+         * the ways around the screen to the thing the screen is about.
          */}
         <div className="mt-8 flex flex-col gap-2">
           {/*
@@ -527,16 +569,6 @@ export function List({
             </ul>
           </section>
         )}
-      </div>
-
-      <div className="mx-auto w-full max-w-lg wide:mx-0 wide:flex-1">
-        <Preview
-          // What is being typed in an open row, while it is; what is written, otherwise (#373).
-          project={typed ?? draft}
-          onList
-          onCover={setCovered}
-          action={covered ? download : undefined}
-        />
       </div>
     </main>
   );

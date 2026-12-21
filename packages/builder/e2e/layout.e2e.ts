@@ -616,3 +616,82 @@ test("the edge measurement goes red when the row packs to the left again", async
     row.x + row.width - GAP,
   );
 });
+
+/**
+ * **Where the way back to the page stands on the list** (§7.6; #380, spec-pass finding 9). The
+ * drawer's closed control used to follow the last row, a scroll to the foot of the whole list on
+ * a phone. It follows the bar now, and on a phone it spans the column — the owner's ruling, the
+ * one exception to a button fitting its words. Whether it is on the first screenful and whose
+ * edges it shares are positions, which only a browser has.
+ */
+async function listWithThePageAway(page: Page): Promise<void> {
+  await page.addInitScript(
+    ([key, text]: [string, string]) => window.localStorage.setItem(key, text),
+    [PROJECT_STORAGE_KEY, JSON.stringify(POPULATED)] as [string, string],
+  );
+  await page.goto("/linkpage/");
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  const drawer = page.getByRole("button", { name: /(the|your) page$/ }).first();
+  if ((await drawer.getAttribute("aria-expanded")) === "true") await drawer.click();
+  await page.getByRole("button", { name: "See the page" }).waitFor();
+  await page.waitForTimeout(400); // §7.11's fade
+}
+
+/** The closed control against the bar above it and the title below it. */
+async function wayBack(page: Page): Promise<{
+  readonly control: Box;
+  readonly bar: Box;
+  readonly title: Box;
+}> {
+  return {
+    control: await boxOf(
+      page,
+      'button[aria-controls][aria-expanded="false"]:has-text("See the page")',
+    ),
+    bar: await boxOf(page, "[data-list-bar]"),
+    title: await boxOf(page, '[data-screen="list"] h1'),
+  };
+}
+
+/** True when the control is the bar's own width, edge to edge. */
+const spansTheBar = (control: Box, bar: Box): boolean =>
+  Math.round(control.x) === Math.round(bar.x) &&
+  Math.round(control.width) === Math.round(bar.width);
+
+test(`See the page stands under the bar, across the column, on the first screenful at ${NARROW.label}`, async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW.viewport);
+  await listWithThePageAway(page);
+
+  const { control, bar, title } = await wayBack(page);
+  expect(Math.round(control.y - bottom(bar)), "12px under the bar").toBe(12);
+  expect(spansTheBar(control, bar), "edge to edge with the bar").toBe(true);
+  expect(Math.round(title.y - bottom(control)), "then B-44's 32 to the header block").toBe(32);
+  expect(bottom(control), "on screen without a scroll").toBeLessThan(NARROW.viewport.height);
+});
+
+test(`and beside the list it heads the page's column and fits its words at ${WIDE.label}`, async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE.viewport);
+  await listWithThePageAway(page);
+
+  const { control, bar } = await wayBack(page);
+  expect(control.x, "in the second column").toBeGreaterThan(bar.x + bar.width);
+  expect(Math.round(control.y), "level with the bar").toBe(Math.round(bar.y));
+  expect(control.width, "as wide as its words").toBeLessThan(bar.width / 2);
+});
+
+test("the span measurement goes red when the control fits its words on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW.viewport);
+  await listWithThePageAway(page);
+
+  await page
+    .getByRole("button", { name: "See the page" })
+    .evaluate((button) => button.classList.remove("max-wide:w-full"));
+  const { control, bar } = await wayBack(page);
+  expect(spansTheBar(control, bar)).toBe(false);
+});

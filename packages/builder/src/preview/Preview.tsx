@@ -170,7 +170,19 @@ export function Preview({ project, onList = false, action, onCover }: PreviewPro
          * says nothing about alignment, so the row decides where its objects sit — which is what
          * `items-center` above was always for.
          */}
-        <Button aria-expanded={open} aria-controls={drawerId} onClick={() => setChoice(!open)}>
+        {/*
+         * **On the list, closed, on a phone, the control is the whole row** (#380). There it
+         * stands on a line of its own under `Menu` and `Download` (`List.tsx` puts it there), and
+         * the owner read a box that fits its words as a stray third button beside those two. The
+         * flow's control is untouched — it sits under the exits row, where it always fitted its
+         * words — and so is *Edit your page*, which shares its line with `Download`.
+         */}
+        <Button
+          aria-expanded={open}
+          aria-controls={drawerId}
+          rowBelowWide={onList && !open}
+          onClick={() => setChoice(!open)}
+        >
           {open ? (onList ? "Edit your page" : "Hide the page") : "See the page"}
         </Button>
         {/*

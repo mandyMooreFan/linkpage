@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { POPULATED } from "../fixtures.js";
 import { emptyDraft } from "../project/index.js";
 import { pageHtml } from "../page.js";
+import { ROW_BELOW_WIDE } from "../ui/Button.js";
 import { Preview, SIDE_BY_SIDE } from "./Preview.js";
 
 /**
@@ -433,5 +434,22 @@ describe("the drawer's control shares the screen's margin (#196)", () => {
     // directly under the sentence that names it.
     const buttons = [...header().querySelectorAll("button")].map((each) => each.textContent);
     expect(buttons).toEqual(["Edit your page", "Download"]);
+  });
+});
+
+/**
+ * #380 widened one control: the list's, closed, on a phone. The flow's stands under the exits row
+ * where it always fitted its words, and it must not pick the width up by sharing the component.
+ */
+describe("the flow's control keeps to its words (#380)", () => {
+  it("never spans the row, closed or open, on a phone", () => {
+    viewport.set(false);
+    mount(<Preview project={POPULATED} />);
+    const closed = screen.getByRole("button", { name: "See the page" });
+    expect(closed.className.split(/\s+/)).not.toContain(ROW_BELOW_WIDE);
+
+    fireEvent.click(closed);
+    const open = screen.getByRole("button", { name: "Hide the page" });
+    expect(open.className.split(/\s+/)).not.toContain(ROW_BELOW_WIDE);
   });
 });
