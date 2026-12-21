@@ -23,6 +23,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { flowFrames, missing } from "./census.mjs";
 import { SETTLE_LIMIT, settle, stepName, walkFlow } from "./flow.mjs";
+import { LOGO_READ_LIMIT, answer } from "./wizard.mjs";
 
 /**
  * The two steps in the real `ANSWERS` that need nothing typed, so the stub stays a stub. The logo
@@ -53,6 +54,7 @@ function stubPage(script) {
     setInputFiles: async () => {},
     click: async () => {},
     isEnabled: async () => true,
+    isDisabled: async () => false,
     isChecked: async () => true,
     textContent: async () => null,
   };
@@ -169,6 +171,7 @@ function namedPage(script, { back = true } = {}) {
     setInputFiles: async () => {},
     click: async () => {},
     isEnabled: async () => true,
+    isDisabled: async () => false,
     isChecked: async () => true,
     textContent: async () => null,
   };
@@ -262,6 +265,63 @@ describe("a step is looked at with its answer showing (#381)", () => {
 
     expect(answered, "the chosen state is handed over").toEqual(["01-do-you-have-a-logo"]);
     expect(stub.pressed).toEqual(["escape on “Do you have a logo?”"]);
+  });
+});
+
+/**
+ * **The logo step's wait ends when the screen says so, and each way it can end badly is named.**
+ *
+ * The first cut waited a flat three seconds for the chosen-file line and went red on CI in one
+ * walk of four, with a message that could not tell a slow runner from a refused file. The wait
+ * now follows the drop zone, which the builder holds disabled while it reads.
+ */
+describe("the logo step is waited for by its own signal (#381)", () => {
+  function logoPage({ chosenAfter = Infinity, busyFor = 0, notice = null }) {
+    let polls = 0;
+    const waits = [];
+    const any = {
+      count: async () => 1,
+      setInputFiles: async () => {},
+      isDisabled: async () => polls < busyFor,
+      textContent: async () => notice,
+    };
+    any.first = () => any;
+    const chosen = { ...any, count: async () => (polls >= chosenAfter ? 1 : 0) };
+    const said = { ...any, count: async () => (notice === null ? 0 : 1) };
+    said.first = () => said;
+    return {
+      waits,
+      locator: (sel) =>
+        sel.includes("[data-chosen]") ? chosen : sel.includes("[data-notice]") ? said : any,
+      evaluate: async () => undefined,
+      waitForTimeout: async (ms) => {
+        polls += 1;
+        waits.push(ms);
+      },
+    };
+  }
+  const LOGO = { kind: "logo", decline: true };
+
+  it("waits past three seconds for a picture that is still being read, and takes it", async () => {
+    // 60 polls of 100ms is six seconds: twice what the first cut allowed.
+    const page = logoPage({ chosenAfter: 60, busyFor: 60 });
+    await expect(answer(page, LOGO)).resolves.toBe(true);
+    expect(page.waits).toHaveLength(60);
+  });
+
+  it("names a refusal with the sentence the builder gave, without waiting out the limit", async () => {
+    const page = logoPage({ busyFor: 3, notice: "That file isn’t a picture we can use." });
+    await expect(answer(page, LOGO)).rejects.toThrow(
+      "refused it (“That file isn’t a picture we can use.”)",
+    );
+    expect(page.waits.length).toBeLessThan(20);
+  });
+
+  it("says it was still reading when the limit runs out", async () => {
+    const page = logoPage({ busyFor: Infinity });
+    await expect(answer(page, LOGO)).rejects.toThrow(
+      `was still reading it ${LOGO_READ_LIMIT / 1000}s later`,
+    );
   });
 });
 

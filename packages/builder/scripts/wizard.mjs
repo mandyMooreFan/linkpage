@@ -107,6 +107,13 @@ export const LOGO_FILE = {
   ),
 };
 
+/**
+ * The longest the walk waits for the logo step to read a picture: the builder's own ten seconds
+ * for decoding one (`DECODE_TIMEOUT_MS` in `src/logo/policy.ts`) and half as much again for the
+ * drawing and encoding that follow. A ceiling, not a pause — see `fill`'s `logo` case.
+ */
+export const LOGO_READ_LIMIT = 15_000;
+
 export const TEXTISH =
   '[data-screen="flow"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea[data-wraps])';
 
@@ -292,15 +299,39 @@ async function fill(page, spec) {
     case "logo": {
       // Through the picker's own input rather than the drop zone: it is the path a keyboard and
       // a pointer share. The read-back is the chosen-file line, which the step only draws once
-      // the picture has been read — a file that was refused or is still loading leaves it absent.
+      // the picture has been read.
+      //
+      // **How long to wait is the builder's answer, not a guess.** Reading a picture is decoding,
+      // drawing and encoding it, and the builder gives itself ten seconds for the first of those
+      // (`DECODE_TIMEOUT_MS`), holding the drop zone disabled until it is done. The first cut of
+      // this waited a flat three seconds and went red on CI in one walk of four, on a runner that
+      // was simply slower than that. So the wait ends when the screen says it is over: the line
+      // is there, or the zone has been back in use for half a second without one — which is a
+      // refusal, reported with the sentence the builder gave for it.
       await page.locator("[data-file-picker]").first().setInputFiles(LOGO_FILE);
       const chosen = page.locator('[data-screen="flow"] [data-chosen]');
+      const zone = page.locator("[data-drop-zone]").first();
       let shown = false;
-      for (let tries = 0; tries < 30 && !shown; tries += 1) {
+      let idle = 0;
+      for (let waited = 0; waited < LOGO_READ_LIMIT && idle < 5; waited += 100) {
         shown = (await chosen.count()) > 0;
-        if (!shown) await page.waitForTimeout(100);
+        if (shown) break;
+        idle = (await zone.isDisabled()) ? 0 : idle + 1;
+        await page.waitForTimeout(100);
       }
-      await landed(shown, "the logo step shows no chosen file after one was handed to it");
+      if (!shown) {
+        const notice = page.locator('[data-screen="flow"] [data-notice]');
+        const said = (await notice.count())
+          ? ((await notice.first().textContent()) ?? "").trim()
+          : "";
+        const why =
+          idle < 5
+            ? `was still reading it ${LOGO_READ_LIMIT / 1000}s later`
+            : said
+              ? `refused it (“${said}”)`
+              : "finished reading it and shows nothing";
+        await landed(false, `the logo step was handed a picture and ${why}`);
+      }
       return true;
     }
     case "skip":
