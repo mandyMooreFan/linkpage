@@ -153,8 +153,26 @@ export const WEIGHT: Record<ButtonWeight, string> = {
     "enabled:hover:decoration-2",
 };
 
+/**
+ * The one way a button is wider than its words (#380), and it is named so that nobody reaches for
+ * `className` to get it: **the row's full width, below the side-by-side breakpoint only.**
+ *
+ * B-72's rule stands — a button is as wide as its words — and this is its single exception, made
+ * by the owner for the review list on a phone: the drawer's closed control stands on a line of its
+ * own under `Menu` and `Download`, and a box that fits its words there reads as a third, stray
+ * button beside the two above it. Spanning the row makes it the row. From `wide` up it fits its
+ * words again, because there it heads the page's own column and nothing sits above it.
+ *
+ * It is a class laid over the weight rather than a second recipe, so `WEIGHT` is still the whole
+ * of what a weight is and everything that recognises a button by its weight still does.
+ * `controls.test.ts` holds that this is the only such class and that one call site asks for it.
+ */
+export const ROW_BELOW_WIDE = "max-wide:w-full";
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly weight?: ButtonWeight;
+  /** Span the row on a phone — see `ROW_BELOW_WIDE`. One call site; not a general option. */
+  readonly rowBelowWide?: boolean;
   /**
    * Forwarded, because focus is a real requirement here rather than a convenience: §7.8's
    * replace confirmation moves focus to its safe action, and §7.7's sheet holds the keyboard.
@@ -165,8 +183,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({
   weight = "secondary",
   type = "button",
+  rowBelowWide = false,
   className,
   ...rest
 }: ButtonProps): JSX.Element {
-  return <button type={type} className={`${WEIGHT[weight]} ${className ?? ""}`.trim()} {...rest} />;
+  const classes = [WEIGHT[weight], rowBelowWide ? ROW_BELOW_WIDE : "", className ?? ""];
+  return <button type={type} className={classes.filter(Boolean).join(" ")} {...rest} />;
 }

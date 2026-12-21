@@ -2198,6 +2198,21 @@ drawer's control on the list reads _"Edit your page"_** ("See the page" when clo
 the flow's labels are unchanged): same drawer, same control, same interaction — the word now names why
 an owner landing on their page would tap it.
 
+**On the list, the way back to the page stands under the bar** ([#380](../../issues/380), spec-pass
+finding 9). The drawer used to follow the last row, so on a phone the closed control — _See the page_ —
+was a scroll to the foot of the whole list, with nothing on the first screenful to say the page could
+be brought back. The drawer now follows the bar in the document: on a phone the control is the line
+under `Menu` and `Download`, 12 px below them, one line down from where _Edit your page_ was a tap
+earlier; beside the list it heads the page's column, as it always did. **On a phone it spans the
+column**, the owner's ruling and the one exception to the builder's rule that a button is as wide as its
+words (B-72, #230): three
+boxes do not fit one line at 390, and a box that fits its words on a line of its own read as a stray
+third button beside the two above it. Open, it is _Edit your page_ beside `Download` and fits its
+words; the flow's control is untouched. The keyboard meets the bar, then the drawer's control, then
+the rows. _Measured_ at both of §7.6's sizes (`layout.e2e.ts`): at 390 the control is 12 px under the
+bar, edge to edge with it, 32 px above the title and on the first screenful; at 1440 it is level with
+the bar in the second column and as wide as its words.
+
 **The one width at which the drawer opens beside the question is a single token** (§5.1), not a number
 agreed by hand between two stylesheets — which is what it was, and what let them drift.
 
