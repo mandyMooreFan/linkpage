@@ -100,7 +100,7 @@ import { chromium } from "@playwright/test";
 
 import { covered, intended, missing, unreached } from "./census.mjs";
 import { walkList } from "./list-route.mjs";
-import { ANSWERS, settle, walkFlow as walk } from "./flow.mjs";
+import { ANSWERS, declines, settle, walkFlow as walk } from "./flow.mjs";
 import { portFor } from "./port.mjs";
 import { serve } from "./serve.mjs";
 import { compare, digest, verdict } from "./stability.mjs";
@@ -339,7 +339,7 @@ async function walkFlow(context, size, capture) {
       if (capture && spec.kind !== "skip") await shoot(p, size, `${name}-filled`);
       // A declined question is a tick-on on the list rather than a row (§7.1), so there is no row
       // screen for it and there cannot be. Said out loud rather than left as a gap in the numbers.
-      if (spec.kind === "skip") {
+      if (declines(spec)) {
         omit(
           `a list row for “${title}”`,
           "this walk declines it, and a declined topic is a tick-on rather than a row — the" +
@@ -349,6 +349,43 @@ async function walkFlow(context, size, capture) {
     },
     onMiss: miss,
   });
+}
+
+/** The download sheet's frame, and the second one taken of it scrolled to its end. */
+const SHEET = "60-download-sheet";
+const SHEET_FOOT = `${SHEET}-foot`;
+
+/**
+ * **The sheet is taller than the glass, so it is photographed twice** (#381, spec-pass finding
+ * 13). Its second section — *Keep a copy of your work* — and §8's two must-say lines sat below
+ * the fold at 390 and were clipped at 1440, so no frame in the set showed them: the words were
+ * tested as strings and never once looked at. The sheet is its own scroll box, so the second
+ * frame is the same viewport with that box at its end.
+ *
+ * **Only when it actually scrolls.** A sheet that fits has nothing a second frame would add, and
+ * a frame identical to the first is the defect this ticket was raised about one step earlier. So
+ * the frame is declared here, as the walk meets it — the way the list's rows are — and a sheet
+ * that fits is *said*, as an omission with its reason, rather than left as a quiet absence.
+ *
+ * **This is photography, not the route**: axe reads the whole dialog wherever it is scrolled, so
+ * the sweep visits the sheet once and `LIST_FRAMES`, which the two share, does not grow.
+ */
+async function sheetFoot(page, size) {
+  const sheet = page.locator('[role="dialog"]').first();
+  const scrolls =
+    (await sheet.count()) > 0 &&
+    (await sheet.evaluate((el) => el.scrollHeight - el.clientHeight > 1));
+  if (!scrolls) {
+    omit(
+      `${size.dir}/${SHEET_FOOT}`,
+      "the sheet fits the screen at this size, so there is no end to scroll to",
+    );
+    return;
+  }
+  expect(`${size.dir}/${SHEET_FOOT}`);
+  await sheet.evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: "instant" }));
+  await shoot(page, size, SHEET_FOOT);
+  await sheet.evaluate((el) => el.scrollTo({ top: 0, behavior: "instant" }));
 }
 
 /**
@@ -372,6 +409,7 @@ const listHooks = (page, size) => ({
       await shoot(page, size, name, at.row);
     } else {
       await shoot(page, size, name);
+      if (name === SHEET) await sheetFoot(page, size);
     }
   },
   declare: expect,

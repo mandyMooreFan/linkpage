@@ -47,9 +47,9 @@ import { slug } from "./census.mjs";
  * Re-exported rather than merely imported: `review-shots.mjs` and `a11y-sweep.mjs` read `ANSWERS`
  * from here, and moving the file under them would be churn for its own sake.
  */
-export { ANSWERS, TEXTISH, answer, heading } from "./wizard.mjs";
+export { ANSWERS, TEXTISH, answer, declines, heading } from "./wizard.mjs";
 
-import { ANSWERS, TEXTISH, answer, heading } from "./wizard.mjs";
+import { ANSWERS, TEXTISH, answer, declines, heading, lookBack } from "./wizard.mjs";
 
 /** How long a screen may go on moving after the pause before `settle` refuses it. */
 export const SETTLE_LIMIT = 5_000;
@@ -187,12 +187,26 @@ export async function walkFlow(page, hooks = {}) {
     }
 
     const needsContinue = await answer(page, spec);
+
+    // A step that answers itself has already left the screen (#381): come back to it so that
+    // *answered* is a picture of this step with its answer showing, then answer it again to go on.
+    if (spec.lookBack) {
+      if (!(await lookBack(page, title))) {
+        onMiss(
+          `“${title}” with its answer showing`,
+          "pressing Back from the next step did not return to it",
+        );
+        break;
+      }
+      await settle(page);
+    }
     if (onAnswered) await onAnswered(page, name, title, spec);
+    if (spec.lookBack) await answer(page, spec);
 
     if (needsContinue) {
       const escape = page.locator("[data-escape]");
       const cont = page.getByRole("button", { name: /^(Continue|Save)$/ });
-      if (spec.kind === "skip" && (await escape.count())) await escape.first().click();
+      if (declines(spec) && (await escape.count())) await escape.first().click();
       else if ((await cont.count()) && (await cont.first().isEnabled())) await cont.first().click();
       else if (await escape.count()) await escape.first().click();
       else {
