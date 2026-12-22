@@ -39,6 +39,7 @@ import { Button } from "../ui/Button.js";
 import { Panel } from "../ui/Panel.js";
 import { ROW_BUTTON, ROW_LIST, ROW_OPEN, ROW_SCROLL_BOX } from "../ui/row.js";
 import { TextInput } from "../ui/TextInput.js";
+import { BUILD, versionLine } from "../version.js";
 
 /**
  * The review list: the screen the owner lives on. `SPEC.md` §7.4, §7.1, §7.5–§7.8.
@@ -1145,6 +1146,19 @@ function Menu({
             {error}
           </Panel>
         )}
+        {/*
+         * Which copy of the builder this is (#372) — the menu's last line, under everything the
+         * menu does or says. Tertiary by every measure the screen has: the quiet line's size and
+         * ink, no control, no link. The hairline is here because space alone would not do it:
+         * the panel is `p-2` with one item, and a second line of text 8px under the first reads
+         * as a second item. `px-3` is the item's own inset, so the two lines share a left edge.
+         */}
+        <p
+          className={`m-0 mt-2 border-t border-rule px-3 pt-2 font-sans ${TYPE.quietLine.className}`}
+          data-version
+        >
+          {versionLine(BUILD)}
+        </p>
       </div>
     </div>
   );
