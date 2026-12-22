@@ -5,20 +5,28 @@ seen the project can implement it without asking a question. Where a decision lo
 reasoning is given — not as history, but because the reasoning is usually the thing that stops an
 implementer from "improving" it into something that breaks a guarantee elsewhere.
 
-**Status:** built and released as `v1.1.0-beta`, a pre-release of everything that landed on `main`
-after `v1.0.0` — six wayfinder efforts' worth, indexed in §12. Every decision here is settled and every
+**Status:** built and released as `v1.1.0` — everything that landed on `main` after `v1.0.0`: the six
+wayfinder efforts' worth that `v1.1.0-beta` pre-released, and what was judged and built after it, all
+indexed in §12. Every decision here is settled and every
 one of them is implemented: the two that were written ahead of their code, both from
 [#364](../../issues/364) — the ten-digit phone format and the US address form in §2.3 — were built by
-[#385](../../issues/385) and [#386](../../issues/386), so nothing here stands ahead of the product. **It
-is a pre-release because of §11, not because anything is unbuilt:** the real-phone checks it lists
-(items 4, 6 and 7) run against this tagged build on [#363](../../issues/363) and their findings are not
-written yet, and item 1 still has no iOS device. The [deferred](#10-deferred-past-v1) and
+[#385](../../issues/385) and [#386](../../issues/386), so nothing here stands ahead of the product.
+**`v1.1.0-beta` was a pre-release because of §11, not because anything was unbuilt:** the real-phone
+checks it lists (items 4, 6 and 7) were to run against that build on [#363](../../issues/363).
+**`v1.1.0` is released without them, by the owner's decision of 2026-12-22** — _"We don't need more
+phone checks. Emulated phone layouts are good enough."_ The owner walked the builder on a phone that
+day and said it looked good; the one thing they did not like, buttons at different sizes, is §7.4's and
+§7.6's phone rule now. That walk was not the scripted checks — no finding was taken item by item and
+the phone was not recorded — so **§11's items 4, 6 and 7 stay _reasoned, not measured_**, and item 1
+still has no iOS device. The [deferred](#10-deferred-past-v1) and
 [to verify](#11-to-verify-during-implementation) sections at the end are the only places where
 anything is open, and both are explicit about it.
 
 **§11 is the one to read before trusting this number.** A tag says the work is done, not that every
 assumption under it has been checked, and §11 lists what has not: most of it needs a real phone, which
-is the device §7.6 calls the primary case.
+is the device §7.6 calls the primary case. The phone is judged here at a phone's size in a desktop
+browser — photographed, measured and swept at 390 by 844 — and that is the whole of what _checked on
+a phone_ means anywhere in this document unless a line says otherwise.
 
 **The title says v1 because the tag does.** This document was amended after the beta by a second
 wayfinder effort (§12), and whether to retitle it was asked rather than assumed: what the beta released
@@ -3004,10 +3012,18 @@ Ruled out on purpose. The first contributor to ask "why not?" has a written answ
 These are facts the design depends on that were reasoned about but not measured. None of them changes
 a decision above; each could change a constant or a code path.
 
-**`v1.1.0-beta` was tagged with items 1, 4, 6 and 7 still open.** Items 4, 6 and 7 run against that
-tagged build on an Android phone ([#363](../../issues/363)) and their findings land here, under
-each item, in the register below; item 1 waits for an iOS device. That is why the tag is a
-pre-release.
+**`v1.1.0-beta` was tagged with items 1, 4, 6 and 7 still open, and `v1.1.0` is released with them
+still open — by decision, and said here so that nobody reads the tag as a measurement.** Items 4, 6
+and 7 were to run against the beta on an Android phone ([#363](../../issues/363)) and land here, under
+each item, in the register below. **They were not run.** On 2026-12-22 the owner walked the builder
+on a phone, said it looked good, and ruled that no further phone check is needed: _"Emulated phone
+layouts are good enough."_ That walk followed no script, took no finding against any item, and the
+phone was not recorded, so it is written here as what it was — an owner's look, not a measurement —
+and **items 4, 6 and 7 stay _reasoned, not measured_.** #363 and the two tickets that waited on it
+([#417](../../issues/417), [#418](../../issues/418)) are closed as not needed. Item 1 waits for an
+iOS device, as it did. That was why the beta was a pre-release; it is not a reason `v1.1.0` gives
+for anything, and a later reader with a phone in hand should treat each of the four as still theirs
+to check.
 
 **Four of them were taken up when the logo pipeline was built (#31), and the findings are recorded
 under each.** They are labelled **measured** or **reasoned**, and the labels are load-bearing: the
@@ -3116,6 +3132,8 @@ person stops looking.
 4. **Real encode and decode timing** for a large image on a genuinely low-end Android and an older
    iPhone. No trustworthy data was found, and none is assumed above.
 
+   > **Not measured, and no longer waiting on a ticket** (the owner's decision of 2026-12-22, above).
+
 5. **The iOS canvas-area ceiling** and its silent-empty-result behaviour, which bounds how large a
    source image can be decoded before resizing.
 
@@ -3146,6 +3164,10 @@ person stops looking.
    demonstrated here at all**. It is one glance at one page on one real phone, and it is the first thing
    that phone should do.
 
+   > **Reasoned, not measured, and no longer waiting on a ticket** (the owner's decision of
+   > 2026-12-22, above). The glance was not taken as a check: the owner's walk that day looked at the
+   > builder, and nothing was recorded about a downloaded page with the address bar hiding.
+
 7. **What a real phone says about the decisions §7.10 already took.** Every measurement behind §7.10 and
    §7.2 is Chromium at a phone viewport, which is not a phone. Three things need a finger and an iOS
    Safari rather than a viewport:
@@ -3159,6 +3181,13 @@ person stops looking.
 
    Recorded as one item rather than as a checklist against each decision, because it is one sitting with a
    device, and because none of it changes a decision above — each could change a constant or a control.
+
+   > **Reasoned, not measured, and no longer waiting on a ticket** (the owner's decision of
+   > 2026-12-22, above). The Android half had one unscripted look: the owner walked the builder on
+   > a phone that day and said it looked good, naming only buttons at different sizes, which is
+   > §7.4's and §7.6's phone rule now. Nothing was taken against the time box, the three-state
+   > control or the pickers by name. **The iOS half is exactly where it was** — the typed time box
+   > under an iOS keyboard is still the largest untested consequence in this document.
 
 8. **The final icon and social-platform lists.** ~~The mechanism is decided (§2.4); the contents are
    transcription.~~ **Settled** — both lists are enumerated in §2.4, along with the membership rule
@@ -3204,6 +3233,17 @@ closed issue. Where this spec says "was rejected", the argument is there.
   the column, one box for all three and the accent on the filled one, on [#409](../../issues/409).
   `v1.1.0-beta` tags the lot
   ([#362](../../issues/362)), ahead of the phone checks §11 items 6 and 7 wait on.
+- **[Map: what the beta left unjudged](../../issues/414)** — §7.12's reading of the contrast checker's
+  undecided results (every one read, none of them a colour), and the end of the phone checks: §11 and
+  the status line above say the owner ruled on 2026-12-22 that phone-size layouts in a desktop
+  browser are good enough, and that `v1.1.0` is released on that.
+
+**And after the beta, outside any map**, the owner's own passes over the builder in December 2026: a
+review against written design rules (§7.4–§7.6 and §7.10, among them the chosen-option shade and the
+ticked colour), the tickets the
+beta had set aside (§5.3 and §7.12's photographs and sweep, §7.6's _See the page_ on a phone, §7.8's
+version line), and the phone look that produced §7.4's and §7.6's rule that a phone's buttons line
+up with the column. Each is recorded where it changed the document, with its ticket or pull request.
 
 This document is the destination of those efforts. **Implementation of the second was its own, and it
 is finished:** [After the beta: build order](../../issues/116) turned the amended document into
