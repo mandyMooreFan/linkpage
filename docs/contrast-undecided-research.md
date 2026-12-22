@@ -255,6 +255,31 @@ with ::before/::after removed: pass  {"fgColor":"#1f1b16","bgColor":"#faf7f2","c
 `rgb(250, 247, 242)` — the same colour, measured on the same screen — so taking the plate away does
 not change what is behind the text. `Back` is 16.02:1 and `Continue` is 9.29:1 either way.
 
+### What fixed it (#422, 2026-12-22)
+
+The hypothesis above — draw the plate as a real element — **was wrong, and measured to be.** On the
+_What's it called?_ screen at 1440, color-contrast alone, with the row built each way:
+
+```
+::before plate (as it stood)              Back, Continue   incomplete  pseudoContent
+real element, absolute, z-index -10       Back, Continue   incomplete  bgOverlap
+  … with the fade removed                 Back, Continue   incomplete  bgOverlap      (the fade is innocent)
+  … with isolation or z-index 0 on row    Back, Continue   incomplete  bgOverlap
+  … with the plate removed                Back, Continue   pass        16.02, 9.29
+real element at z-index auto, buttons     Back, Continue   pass        16.02, 9.29
+  positioned above it
+background on the row itself              Back, Continue   pass        16.02, 9.29
+```
+
+axe reads a painted box at a negative `z-index` as overlapping the text in front of it. What
+shipped is the last line: the row is `bg-ground`, and the two pieces still drawn as elements — the
+16px band under the row and the fade above it — lie behind none of the row's text.
+
+**Whole sweep after: `color-contrast` undecided on 15 of 78 screens, from 55.** Eleven are the four
+causes in sections 1–4. The other four are `bgOverlap` on the hours and address questions, once at
+each size, where a label is under the stuck row at the scroll position the sweep reads it at —
+text that is in fact covered. `pseudoContent` no longer appears.
+
 ## The eleven screens, element by element
 
 `main` @ `a22503a`. Node counts are axe's, deduplicated by nothing — 51 language rows is 51 nodes.
