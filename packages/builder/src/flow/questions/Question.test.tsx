@@ -486,14 +486,54 @@ describe("the three ways off a screen stand in one row (#370, #409)", () => {
     const row = document.querySelector("[data-question-exits]") as HTMLElement;
     // jsdom lays nothing out; the position is measured in `layout.e2e.ts`. What is guarded here
     // is that the row is stuck 16px off the foot, and that the ground behind it and the fade
-    // above it are pseudo-elements — a box of the row's own would move every rung measured
+    // above it are out of flow — a box in the row's own flow would move every rung measured
     // from it.
     expect(row.className).toMatch(/\bsticky\b/);
     expect(row.className).toMatch(/\bbottom-4\b/);
-    expect(row.className).toMatch(/\bbefore:bg-ground\b/);
-    expect(row.className).toMatch(/\bafter:from-ground\b/);
     expect(row.className, "the row's own box is unchanged").toMatch(/\bmt-6\b/);
     expect(row.className).not.toMatch(/\bp[by]-\d/);
+
+    expect(row.className, "the row is the ground's colour itself").toMatch(/\bbg-ground\b/);
+    const band = row.querySelector("[data-exits-band]") as HTMLElement;
+    const fade = row.querySelector("[data-exits-fade]") as HTMLElement;
+    expect(band.className).toMatch(/\bbg-ground\b/);
+    expect(band.className, "under the row, not behind it").toMatch(/\btop-full\b/);
+    expect(fade.className).toMatch(/\bfrom-ground\b/);
+    expect(fade.className, "above the row, not behind it").toMatch(/\bbottom-full\b/);
+    for (const piece of [band, fade]) {
+      expect(piece.className, "out of flow").toMatch(/\babsolute\b/);
+      expect(piece.getAttribute("aria-hidden")).toBe("true");
+      expect(piece.childNodes).toHaveLength(0);
+    }
+    expect(fade.className, "a press passes through the fade").toMatch(/\bpointer-events-none\b/);
+  });
+
+  it("puts nothing painted behind the buttons but the row's own background (#422)", () => {
+    // Two ways of drawing the ground behind this row made axe refuse to judge `Back` and
+    // `Continue` on every question at both sizes: a positioned `::before` over the row
+    // (*pseudoContent*), and the same box as a real element at a negative `z-index`
+    // (*bgOverlap*). Both are guarded, on the row and on everything in it.
+    mount(
+      <Question
+        title="Q"
+        onSubmit={vi.fn()}
+        onBack={vi.fn()}
+        escape={{ label: "We don't need one", onEscape: vi.fn() }}
+      >
+        <input type="text" />
+      </Question>,
+    );
+    const row = document.querySelector("[data-question-exits]") as HTMLElement;
+    for (const el of [row, ...row.querySelectorAll("span")]) {
+      expect(el.className).not.toMatch(/\b(before|after):(absolute|bg-|from-|inset)/);
+      expect(el.className, "no box at a negative z-index").not.toMatch(/(?:^|\s)-z-\d/);
+    }
+    // And the buttons are still the row's three, in order, with nothing else that can be pressed.
+    expect([...row.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+      "Back",
+      "We don't need one",
+      "Continue",
+    ]);
   });
 
   it("keeps a review-list row's Save at the row's end", () => {
@@ -510,7 +550,11 @@ describe("the three ways off a screen stand in one row (#370, #409)", () => {
     );
     const row = document.querySelector("[data-question-exits]") as HTMLElement;
     expect(row.className).not.toMatch(/\bsticky\b/);
-    expect(row.className, "and no band either").not.toMatch(/\bbefore:|\bafter:/);
+    expect(row.className, "nor a colour of its own").not.toMatch(/\bbg-ground\b/);
+    expect(
+      row.querySelectorAll("[data-exits-band], [data-exits-fade]"),
+      "and no band either",
+    ).toHaveLength(0);
     expect(row.className).toMatch(/\bmt-6\b/);
   });
 

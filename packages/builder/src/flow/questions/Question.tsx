@@ -68,18 +68,31 @@ export interface QuestionShell {
  * the form runs on below it, and lets it go back to its own place — its rung under the last
  * control — once the form's end scrolls up to meet it; on a screen that fits, sticky never
  * engages and nothing moves. What scrolls under the row is masked rather than seen through the
- * gaps between buttons: `before:` is the ground drawn over the row's box and 16px below it,
- * and `after:` is 16px of the ground fading out above it, so a day row passing under the exits
- * dims into them rather than being cut at a hard edge. Both are pseudo-elements, so the row's
- * own box — and every rung measured from it — is unchanged, and a run of the ritual on a screen
- * that fits is byte-identical. The document's `scroll-padding-bottom` (`theme.css`) is the
- * height of the row and its band at one line, so a control the keyboard scrolls into view lands
- * above the row, not under it.
+ * gaps between buttons: the row is the ground's colour itself, the band is 16px more of it
+ * under the row, down to the foot of the viewport, and the fade is 16px of it fading out above,
+ * so a day row passing under the exits dims into them rather than being cut at a hard edge.
+ * The band and the fade are out of flow, so the row's own box — and every rung measured from
+ * it — is unchanged, and a run of the ritual is byte-identical. The document's
+ * `scroll-padding-bottom` (`theme.css`) is the height of the row and its band at one line, so
+ * a control the keyboard scrolls into view lands above the row, not under it.
+ *
+ * **Nothing painted lies behind the buttons except the row's own background** (#422). The
+ * ground was first drawn by `::before`, over the row and the band together, and axe will not
+ * judge the contrast of text whose ancestor paints a positioned pseudo-element that large: the
+ * sweep came back *undecided* on `Back` and `Continue` on every question at both sizes. Nothing
+ * was wrong on screen (16.02:1 and 9.29:1), but a contrast defect arriving later on any of
+ * those screens would have gone unseen. The ticket's guess — the same plate as a real element —
+ * was tried and measured, and axe refused it as well: a painted box at a negative `z-index`
+ * behind the text reads to it as something *overlapping* the text. What it reads without
+ * complaint is the plainest thing there is, a background on the text's own ancestor; so the
+ * row carries the colour, and the two pieces that are still elements cover no text of the
+ * row's. They are empty and `aria-hidden`, and take no press the pseudo-elements did not: the
+ * band still answers for the 16px under the row, the fade still lets a press through.
  */
-const STICKY_EXITS =
-  "sticky bottom-4 " +
-  "before:absolute before:inset-x-0 before:top-0 before:-bottom-4 before:-z-10 before:bg-ground " +
-  "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-full after:h-4 after:-z-10 after:bg-linear-to-t after:from-ground after:to-transparent";
+const STICKY_EXITS = "sticky bottom-4 bg-ground";
+const EXITS_BAND = "absolute inset-x-0 top-full h-4 bg-ground";
+const EXITS_FADE =
+  "pointer-events-none absolute inset-x-0 bottom-full h-4 bg-linear-to-t from-ground to-transparent";
 
 /** The flow: a question is the screen, and answering it moves on. */
 const FLOW_SHELL: QuestionShell = { level: 1, submitLabel: "Continue" };
@@ -308,6 +321,8 @@ export function Question({
                   .join(" ")}
                 data-question-exits
               >
+                {shell.level === 1 && <span aria-hidden className={EXITS_BAND} data-exits-band />}
+
                 {onBack !== undefined && (
                   // `mr-auto` is the whole of what this call site hands the button: the row is
                   // `justify-end`, and the one thing that stands apart from the pack is the way
@@ -329,6 +344,8 @@ export function Question({
                     {submitLabel ?? shell.submitLabel}
                   </Button>
                 )}
+
+                {shell.level === 1 && <span aria-hidden className={EXITS_FADE} data-exits-fade />}
               </div>
             )}
           </form>

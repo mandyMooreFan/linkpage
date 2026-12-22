@@ -2765,13 +2765,30 @@ single arrow character, `↑` being U+2191, which axe's `ignoreUnicode` declines
 are the checker correctly declining to guess, and the fourth is its own limit.** They are recorded
 here rather than fixed: there is nothing to fix.
 
-**A fifth cause has been added since, by us, and it is four fifths of the total** (#422). #383's
-sticky exits row draws its plate with `::before` and `::after`, and axe will not judge text whose
-ancestor carries a positioned pseudo element larger than a quarter of its area — 41,984 px² against
-a 4,442 px² `Back`, 38 times over, on every wizard screen at both sizes. **So the sweep's undecided
-count is 55 of 78 today (of 76 when this was written, before #381 added two screens) and was exactly 11 at `b96e8df`, the commit before it.** The colours are
-unchanged and measured (16.02:1 and 9.29:1); what was lost is the instrument's ability to look at
-44 screens, which is why it is ticketed rather than accepted.
+**A fifth cause was added after that, by us, and for a time it was four fifths of the total**
+(#422). #383's sticky exits row drew the ground behind itself with `::before` and `::after`, and axe
+will not judge text whose ancestor carries a positioned pseudo element larger than a quarter of its
+area — 41,984 px² against a 4,442 px² `Back`, 38 times over, on every wizard screen at both sizes.
+The undecided count went from 11 screens to 55. The colours were never in question (16.02:1 and
+9.29:1, measured with the pseudo elements removed); what was lost was the instrument's ability to
+look at 44 screens.
+
+**The row now carries the ground as its own background, and the sweep reads it** (#422). The
+ticket's guess was that the same plate drawn as a real element would do. It was tried and measured,
+and axe refused that too, for a different reason: a painted box at a negative `z-index` behind the
+text is, to its stack reading, something _overlapping_ the text (`bgOverlap`). What it reads without
+complaint is a plain background on the text's ancestor, so §7.4's row is the ground's colour itself,
+with one element for the 16px band under it and one for the fade above — neither behind any text of
+the row's. **All 80 builder frames are byte-identical across the change, and `Back` and `Continue`
+are judged on every question: 16.02:1 and 9.29:1.**
+
+**The undecided count is 15 of 78 screens today, not the 11 the ticket asked for, and the four are
+true.** They are the hours and address questions, once each at each size — the two questions taller
+than the screen at the moment the sweep looks — where a label or a line of the form is lying under
+the stuck row. That is the row doing what #383 built it to do, and the checker correctly declining
+to judge text it cannot see; scrolled into view, the same text is judged. Getting to 11 would mean
+hiding the row from the checker, which is the opposite of the point. **So the standing count is
+the four causes above on 11 screens, plus covered text on these four.**
 
 **This is the failure mode "not findings, and not clean" exists to name, and it caught us.**
 Undecided is not a violation, so the sweep went on exiting 0 while the count more than quadrupled,
