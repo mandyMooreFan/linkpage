@@ -2044,7 +2044,31 @@ owner's word the day the beta was tagged): `Back` on the column's left edge, the
 `Continue` together on the right edge with `Continue` last, on one baseline, wrapping onto a second
 line when a long escape needs it. The keyboard meets them in that order too — `Back`, the escape,
 `Continue` — so Tab crosses the row the way the eye does; §7.12's stop _count_ does not move, only
-the order inside the row, and `Enter` in a field still submits. **All three are one box.** `Back` is
+the order inside the row, and `Enter` in a field still submits. **On a phone the same three fill
+the column** (the owner's phone pass, 2026-12-22; option A of three drawn): spread across a 350 px
+column they had come out as three widths on two ragged lines, three when the escape was a long one,
+and the owner read it as untidy. Below the side-by-side breakpoint the escape spans the column on
+the first line and `Back` and `Continue` split the line under it evenly, `Continue` still last and
+still under the thumb; a screen with no escape is one line of two halves, and a review-list row is
+the escape and then `Save`, each the column's width. _Measured_ at 390 (`layout.e2e.ts`): the
+escape is the column's width, the pair are one width, one gap apart, edge to edge. **The two lines
+stand 24 px apart, and half of the reason is the sweep.** The escape is a different kind of choice
+from the pair under it, so it gets more air than the pair has between them; and at the 12 px the
+row wraps with from `wide` up, the sweep's phone frame of the address question caught the ZIP box
+showing 10 px above the escape — too little to press without pressing the escape (`target-size`).
+At 24 px the escape covers that box whole. **The limit, stated rather than buried: this is a
+property of a row held at the foot of the screen (#383), not of this spacing.** At some other phone
+height some other field shows a sliver above the row until the owner scrolls, as one did before
+this change at heights the sweep does not photograph. The document's scroll padding below the
+breakpoint is the two-line row's now (11 rem), so a field the keyboard reaches is scrolled clear
+of it. **The escape is
+drawn first and is second in the document**, because the document's order is the desktop row's:
+the row asks the browser to carry the keyboard with the drawing (`reading-flow`), and in the
+browser the tests run — Chromium — Tab meets the escape, `Back`, then `Continue`. **The limit,
+stated rather than buried: a browser without `reading-flow` meets `Back` first, then the escape
+above it, then `Continue`** — Firefox and Safari at the time of writing. Every stop is still
+reached and still ringed; one step is out of the drawn order, on a phone only. **All three are one
+box.** `Back` is
 the escape's outlined weight now, not an underlined sentence — the owner read a word among boxes as
 a link rather than a button — and the row is what tells the two outlines apart. The box is a step
 taller and wider than #370's (`px-6 py-3`, 48 px on the body size; the smaller box read on a laptop
@@ -2224,14 +2248,25 @@ was a scroll to the foot of the whole list, with nothing on the first screenful 
 be brought back. The drawer now follows the bar in the document: on a phone the control is the line
 under `Menu` and `Download`, 12 px below them, one line down from where _Edit your page_ was a tap
 earlier; beside the list it heads the page's column, as it always did. **On a phone it spans the
-column**, the owner's ruling and the one exception to the builder's rule that a button is as wide as its
-words (B-72, #230): three
+column**, the owner's ruling and at the time the one exception to the builder's rule that a button is
+as wide as its words (B-72, #230): three
 boxes do not fit one line at 390, and a box that fits its words on a line of its own read as a stray
-third button beside the two above it. Open, it is _Edit your page_ beside `Download` and fits its
-words; the flow's control is untouched. The keyboard meets the bar, then the drawer's control, then
+third button beside the two above it. **The exception became the phone's rule** (the owner's phone
+pass, 2026-12-22): walking the whole builder on a phone, the owner read every other stacked button
+as that case again. So below the side-by-side breakpoint **a button alone on its line spans it,
+and buttons sharing a line split it evenly** — `Menu` and `Download` are two equal columns of the
+bar, so with _See the page_ under them the top of the list is one grid; open, _Edit your page_ and
+`Download` are two even halves; the flow's own control spans its column under the exits; the
+replace fork's three choices, the sheet's two downloads and the link editor's _No buttons for now_
+each span theirs. **A helper inside a form keeps to its words at every width** — _Add another
+time_, _to weekdays_, `Add`, `Close`, `Remove` — because it acts on the thing beside it rather
+than on the screen. From the breakpoint up nothing moved: a button is as wide as its words. The
+two widths are named once, on the button (`rowBelowWide`, `shareBelowWide`), and `controls.test.ts`
+names every button that asks for one. The keyboard meets the bar, then the drawer's control, then
 the rows. _Measured_ at both of §7.6's sizes (`layout.e2e.ts`): at 390 the control is 12 px under the
-bar, edge to edge with it, 32 px above the title and on the first screenful; at 1440 it is level with
-the bar in the second column and as wide as its words.
+bar, edge to edge with it, 32 px above the title and on the first screenful, and `Menu` and `Download`
+are one width, edge to edge; at 1440 it is level with the bar in the second column and as wide as its
+words, and so are they.
 
 **The one width at which the drawer opens beside the question is a single token** (§5.1), not a number
 agreed by hand between two stylesheets — which is what it was, and what let them drift.

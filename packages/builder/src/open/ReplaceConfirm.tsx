@@ -105,11 +105,16 @@ export function ReplaceConfirm({
        * at once (#200). B-72 moved that decision into the weights, where all three now say `w-fit`:
        * `items-start` here would be a class that draws nothing, which is the defect it was put
        * here to fix in the first place.
+       *
+       * **On a phone each of the three spans the panel** (the phone pass of 2026-12-22): three
+       * choices stacked at three widths was the plainest case of what the owner read as untidy.
+       * `Button.tsx`, `ROW_BELOW_WIDE`.
        */}
       <div className="mt-3 flex flex-col gap-2">
         <Button
           type="button"
           weight="secondary"
+          rowBelowWide
           ref={escape}
           onClick={() => {
             outgoing.save();
@@ -118,11 +123,11 @@ export function ReplaceConfirm({
         >
           Download my work first
         </Button>
-        <Button type="button" weight="primary" onClick={onOpen}>
+        <Button type="button" weight="primary" rowBelowWide onClick={onOpen}>
           Open the file
         </Button>
         {/* A way off the screen, so the escape's box rather than a quiet sentence (#409). */}
-        <Button type="button" weight="secondary" onClick={onCancel}>
+        <Button type="button" weight="secondary" rowBelowWide onClick={onCancel}>
           Cancel
         </Button>
       </div>

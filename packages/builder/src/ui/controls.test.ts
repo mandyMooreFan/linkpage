@@ -10,7 +10,7 @@ import {
   URL_PREFIX_CLASS,
   URL_ROW_CLASS,
 } from "./TextInput.js";
-import { ROW_BELOW_WIDE, WEIGHT, type ButtonWeight } from "./Button.js";
+import { ROW_BELOW_WIDE, SHARE_BELOW_WIDE, WEIGHT, type ButtonWeight } from "./Button.js";
 import { CHECKBOX_CLASS } from "./Checkbox.js";
 import { RADIO_CLASS } from "./Radio.js";
 import { SELECT_CLASS } from "./Select.js";
@@ -888,31 +888,65 @@ describe("one width for every button (B-72)", () => {
   });
 
   /**
-   * **The rule has one exception, and it is named rather than spelled** (#380). On the review
-   * list on a phone the drawer's closed control stands on a line of its own under `Menu` and
-   * `Download`, and the owner ruled that it span the row there: a box that fits its words read as
-   * a stray third button beside the two above it. `Button` takes that as `rowBelowWide`, lays
-   * `ROW_BELOW_WIDE` over the weight, and from `wide` up the weight's own `w-fit` is the width
-   * again. **A second call site is a second decision**, so the count is held, and the class may
-   * not be written anywhere but the file that names it — which is what keeps *never respelled on
-   * a button* above true of every call site, this one included.
+   * **Below `wide` the rule gives way, by name and never by spelling** (#380, then the owner's
+   * phone pass of 2026-12-22). #380 was one exception: the review list's closed drawer control
+   * spanning the row on a phone. The owner then walked the builder on a phone and read every
+   * other stacked button as that case again, so the exception became the phone's rule — **a
+   * button alone on its line spans it (`rowBelowWide`), and buttons sharing a line split it
+   * evenly (`shareBelowWide`)** — and from `wide` up the weight's own `w-fit` is the width, as
+   * before.
+   *
+   * **Every asker is named here, with how many times it asks.** A new one is a new decision
+   * about a screen — is this one of the screen's actions, or a helper inside a form, which keeps
+   * to its words (`Button.tsx`) — and it should arrive in a failure message rather than in a
+   * diff nobody reads. The two classes may not be written anywhere but the file that names them,
+   * which is what keeps *never respelled on a button* above true of every one of these.
    */
-  it("has one named exception: the list's closed drawer control spans the row on a phone", () => {
+  it("gives way below `wide` by two named asks, and names every button that makes one", () => {
     expect(ROW_BELOW_WIDE).toBe("max-wide:w-full");
+    expect(SHARE_BELOW_WIDE).toBe("max-wide:flex-1");
 
-    const askers = everySource().flatMap(([path, text]) =>
-      buttonElements(text)
-        .filter((element) => /\browBelowWide\b/.test(element))
-        .map(() => path),
-    );
-    expect(askers).toHaveLength(1);
-    expect(askers[0]).toMatch(/preview\/Preview\.tsx$/);
+    const askers = (prop: string): Record<string, number> => {
+      const counts: Record<string, number> = {};
+      for (const [path, text] of everySource()) {
+        const asks = buttonElements(text).filter((element) =>
+          new RegExp(`\\b${prop}\\b`).test(element),
+        ).length;
+        if (asks > 0) counts[path.replace(/^\.\.\//, "")] = asks;
+      }
+      return counts;
+    };
+
+    expect(askers("rowBelowWide"), "alone on its line").toEqual({
+      // Each of the sheet's two downloads.
+      "download/DownloadSheet.tsx": 1,
+      // The escape: the first line of the row of exits.
+      "flow/questions/Question.tsx": 1,
+      // The link editor's escape, *No buttons for now*.
+      "list/LinkButtons.tsx": 1,
+      // `Menu` and `Download`, each filling its column of the bar.
+      "list/List.tsx": 2,
+      // The replace fork's three choices.
+      "open/ReplaceConfirm.tsx": 3,
+      // *See the page*, closed, on the list and in the flow.
+      "preview/Preview.tsx": 1,
+    });
+    expect(askers("shareBelowWide"), "sharing its line").toEqual({
+      // `Back` and `Continue`.
+      "flow/questions/Question.tsx": 2,
+      // `Download`, beside *Edit your page* in the drawer's header.
+      "list/List.tsx": 1,
+      // The drawer's control, open.
+      "preview/Preview.tsx": 1,
+    });
 
     const spelled = everySource()
       .filter(([path]) => !/(?:^|\/)Button\.tsx$/.test(path))
-      .filter(([, text]) => code(text).includes(ROW_BELOW_WIDE))
+      .filter(([, text]) =>
+        [ROW_BELOW_WIDE, SHARE_BELOW_WIDE].some((one) => code(text).includes(one)),
+      )
       .map(([path]) => path);
-    expect(spelled, "the class is `Button`'s to write").toEqual([]);
+    expect(spelled, "the two classes are `Button`'s to write").toEqual([]);
   });
 
   /**
@@ -1796,8 +1830,12 @@ describe("the one focus treatment", () => {
     // Three base blocks — the ring's; the hand's since #370 (`cursor: pointer` on every
     // enabled button: a correction to the reset, not a focus treatment); and the document's
     // scroll padding since #383 (room under the exits row for what the keyboard scrolls into
-    // view). One speaks of focus.
-    const bases = [...theme.matchAll(/@layer base \{(?:[^{}]|\{[^{}]*\})*\}/g)].map(([b]) => b);
+    // view), which since the phone pass of 2026-12-22 holds a second, larger padding below
+    // `wide` — a rule nested one level deeper, so the pattern reads two levels. One speaks of
+    // focus.
+    const bases = [...theme.matchAll(/@layer base \{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g)].map(
+      ([b]) => b,
+    );
     expect(bases).toHaveLength(3);
     expect(bases.filter((block) => block.includes(":focus-visible"))).toHaveLength(1);
   });

@@ -5,7 +5,7 @@ import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FileDownload } from "../download/index.js";
 import { readProjectFile, type Refusal } from "../project/index.js";
-import { WEIGHT } from "../ui/Button.js";
+import { ROW_BELOW_WIDE, WEIGHT } from "../ui/Button.js";
 import { widthClasses, widthDisagreements } from "../ui/fill.testing.js";
 import { ProjectPicker } from "./ProjectPicker.js";
 import { RefusalNotice } from "./RefusalNotice.js";
@@ -90,12 +90,16 @@ describe("naming what would go (§7.8)", () => {
     const button = (name: string): HTMLElement => screen.getByRole("button", { name });
 
     // The one filled thing here is the replacement, because that is what the owner came to do.
-    expect(button("Open the file").className).toBe(WEIGHT.primary);
+    // Each is its weight and one more class: on a phone every choice spans the panel, so three
+    // stacked choices are one width (the phone pass, 2026-12-22; `Button.tsx`).
+    expect(button("Open the file").className).toBe(`${WEIGHT.primary} ${ROW_BELOW_WIDE}`);
     // The escape is a real branch of the fork, not a footnote — a hairline outline, same box.
-    expect(button("Download my work first").className).toBe(WEIGHT.secondary);
+    expect(button("Download my work first").className).toBe(
+      `${WEIGHT.secondary} ${ROW_BELOW_WIDE}`,
+    );
     // And the third choice routes through a named weight rather than a hand-written string —
     // the escape's box since #409, because a way off a screen is a button and not a sentence.
-    expect(button("Cancel").className).toBe(WEIGHT.secondary);
+    expect(button("Cancel").className).toBe(`${WEIGHT.secondary} ${ROW_BELOW_WIDE}`);
 
     // Independent of all of that: an unaimed press still cannot be the one that replaces.
     expect(document.activeElement).toBe(button("Download my work first"));

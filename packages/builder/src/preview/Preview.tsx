@@ -171,16 +171,19 @@ export function Preview({ project, onList = false, action, onCover }: PreviewPro
          * `items-center` above was always for.
          */}
         {/*
-         * **On the list, closed, on a phone, the control is the whole row** (#380). There it
-         * stands on a line of its own under `Menu` and `Download` (`List.tsx` puts it there), and
-         * the owner read a box that fits its words as a stray third button beside those two. The
-         * flow's control is untouched — it sits under the exits row, where it always fitted its
-         * words — and so is *Edit your page*, which shares its line with `Download`.
+         * **Closed, on a phone, the control is the whole row** (#380, then the phone pass of
+         * 2026-12-22). On the list it stands on a line of its own under `Menu` and `Download`
+         * (`List.tsx` puts it there), and the owner read a box that fits its words as a stray
+         * third button beside those two. The flow's control was left fitting its words then, and
+         * on the phone it was the one small box under a row of exits that fills the column — so it
+         * spans there too. **Open, it shares its line**: with `Download` on the list (two even
+         * halves), with nothing in the flow (so it spans). `Button.tsx` names both.
          */}
         <Button
           aria-expanded={open}
           aria-controls={drawerId}
-          rowBelowWide={onList && !open}
+          rowBelowWide={!open}
+          shareBelowWide={open}
           onClick={() => setChoice(!open)}
         >
           {open ? (onList ? "Edit your page" : "Hide the page") : "See the page"}

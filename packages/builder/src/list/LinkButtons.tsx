@@ -195,7 +195,7 @@ export function LinkButtons({
        * The same escape the flow's link step offers, so it wears the same weight (#189): a real
        * branch, `secondary`, marked with the hook that says so.
        */}
-      <Button weight="secondary" data-escape onClick={onRemoveAll}>
+      <Button weight="secondary" rowBelowWide data-escape onClick={onRemoveAll}>
         No buttons for now
       </Button>
     </div>

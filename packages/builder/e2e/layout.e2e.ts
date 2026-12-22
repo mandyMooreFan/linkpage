@@ -600,6 +600,74 @@ test(`the row keeps inside the phone's column at ${NARROW.label}`, async ({ page
   expect(go.x + go.width).toBeCloseTo(row.x + row.width, 0);
 });
 
+/**
+ * **On a phone the row fills the column** (the owner's phone pass, 2026-12-22; option A of three
+ * drawn). The three exits used to come out as three widths on two ragged lines. Now the escape
+ * spans the column on the first line, and `Back` and `Continue` split the line under it evenly.
+ * Measured, because *spans* and *evenly* are rendered widths and a class string cannot say them.
+ */
+async function exitsOnAPhone(page: Page): Promise<{
+  readonly row: Box;
+  readonly back: Box;
+  readonly escape: Box;
+  readonly go: Box;
+}> {
+  return {
+    row: await exitsRow(page),
+    back: await boxOf(page, "[data-question-exits] button:has-text('Back')"),
+    escape: await boxOf(page, "[data-question-exits] [data-escape]"),
+    go: await boxOf(page, "[data-question-exits] button[type='submit']"),
+  };
+}
+
+test(`the escape spans the column, and Back and Continue split the line under it at ${NARROW.label}`, async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW.viewport);
+  await taglineScreen(page);
+  const { row, back, escape, go } = await exitsOnAPhone(page);
+
+  expect(escape.x, "the escape starts on the column's left edge").toBeCloseTo(row.x, 0);
+  expect(escape.width, "and is the column's width").toBeCloseTo(row.width, 0);
+  expect(back.y, "Back is on the line under it").toBeGreaterThanOrEqual(bottom(escape));
+  expect(go.y, "level with Continue").toBeCloseTo(back.y, 0);
+  expect(back.width, "the two are the same width").toBeCloseTo(go.width, 0);
+  expect(back.x, "Back on the left edge").toBeCloseTo(row.x, 0);
+  expect(back.x + back.width + GAP, "one gap between them").toBeCloseTo(go.x, 0);
+  expect(go.x + go.width, "Continue on the right edge").toBeCloseTo(row.x + row.width, 0);
+  expect(back.height, "and all three are one height").toBe(escape.height);
+  expect(go.height).toBe(escape.height);
+});
+
+test(`the Tab key follows the eye down the row: the escape, Back, then Continue at ${NARROW.label}`, async ({
+  page,
+}) => {
+  // `reading-flow: flex-visual` on the row. This browser has it; one without it meets `Back`
+  // first, which SPEC.md §7.12 records as a stated limit.
+  await page.setViewportSize(NARROW.viewport);
+  await taglineScreen(page);
+  await page.getByLabel("Tagline").focus();
+  const names: string[] = [];
+  for (let stop = 0; stop < 3; stop += 1) {
+    await page.keyboard.press("Tab");
+    names.push(await page.evaluate(() => document.activeElement?.textContent?.trim() ?? ""));
+  }
+  expect(names).toEqual(["We don't need one", "Back", "Continue"]);
+});
+
+test("the phone measurement goes red when the buttons fit their words again", async ({ page }) => {
+  await page.setViewportSize(NARROW.viewport);
+  await taglineScreen(page);
+  await page.addStyleTag({
+    content:
+      "[data-question-exits] > button { flex: none !important; width: fit-content !important }",
+  });
+  await page.waitForTimeout(50);
+  const { row, back, escape, go } = await exitsOnAPhone(page);
+  expect(escape.width, "the control: the escape no longer spans").toBeLessThan(row.width - GAP);
+  expect(Math.round(back.width), "and the pair are two widths").not.toBe(Math.round(go.width));
+});
+
 test("the edge measurement goes red when the row packs to the left again", async ({ page }) => {
   await page.setViewportSize(WIDE.viewport);
   await taglineScreen(page);
@@ -694,4 +762,49 @@ test("the span measurement goes red when the control fits its words on a phone",
     .evaluate((button) => button.classList.remove("max-wide:w-full"));
   const { control, bar } = await wayBack(page);
   expect(spansTheBar(control, bar)).toBe(false);
+});
+
+/**
+ * **The rest of the phone's buttons line up with the column too** (the phone pass, 2026-12-22).
+ * `Menu` and `Download` split the bar evenly, so with *See the page* spanning the line under them
+ * the top of the list is one grid; and the flow's own *See the page*, which #380 left fitting its
+ * words, spans its column under the exits.
+ */
+test(`Menu and Download split the bar evenly at ${NARROW.label}`, async ({ page }) => {
+  await page.setViewportSize(NARROW.viewport);
+  await listWithThePageAway(page);
+
+  const bar = await boxOf(page, "[data-list-bar]");
+  const menu = await boxOf(page, "[data-list-bar] [data-menu] > button");
+  const download = await boxOf(page, "[data-list-bar] button:has-text('Download')");
+  expect(menu.x, "Menu on the left edge").toBeCloseTo(bar.x, 0);
+  expect(download.x + download.width, "Download on the right edge").toBeCloseTo(
+    bar.x + bar.width,
+    0,
+  );
+  expect(menu.width, "the same width").toBeCloseTo(download.width, 0);
+});
+
+test(`and from ${WIDE.label} up each fits its words again`, async ({ page }) => {
+  await page.setViewportSize(WIDE.viewport);
+  await listWithThePageAway(page);
+
+  const bar = await boxOf(page, "[data-list-bar]");
+  const menu = await boxOf(page, "[data-list-bar] [data-menu] > button");
+  const download = await boxOf(page, "[data-list-bar] button:has-text('Download')");
+  expect(menu.width + download.width, "air between the two").toBeLessThan(bar.width / 2);
+});
+
+test(`the flow's See the page spans its column under the exits at ${NARROW.label}`, async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW.viewport);
+  await taglineScreen(page);
+  const row = await exitsRow(page);
+  const control = await boxOf(
+    page,
+    'button[aria-controls][aria-expanded="false"]:has-text("See the page")',
+  );
+  expect(control.x, "on the column's left edge").toBeCloseTo(row.x, 0);
+  expect(control.width, "and the column's width").toBeCloseTo(row.width, 0);
 });

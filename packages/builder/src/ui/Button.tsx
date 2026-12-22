@@ -154,25 +154,39 @@ export const WEIGHT: Record<ButtonWeight, string> = {
 };
 
 /**
- * The one way a button is wider than its words (#380), and it is named so that nobody reaches for
- * `className` to get it: **the row's full width, below the side-by-side breakpoint only.**
+ * **On a phone, a screen's actions line up with the column** (#380, then the owner's phone pass
+ * of 2026-12-22). B-72's rule stands from `wide` up — a button is as wide as its words — and
+ * below it there are two named ways to be wider, so that nobody reaches for `className` to get
+ * either:
  *
- * B-72's rule stands — a button is as wide as its words — and this is its single exception, made
- * by the owner for the review list on a phone: the drawer's closed control stands on a line of its
- * own under `Menu` and `Download`, and a box that fits its words there reads as a third, stray
- * button beside the two above it. Spanning the row makes it the row. From `wide` up it fits its
- * words again, because there it heads the page's own column and nothing sits above it.
+ * - **`ROW_BELOW_WIDE`, a button alone on its line spans it.** The owner made this ruling once,
+ *   for the review list's *See the page* (#380: a box that fits its words under `Menu` and
+ *   `Download` read as a stray third button), and then walked the whole builder on a phone and
+ *   read every other stacked button the same way: three ways off a question at three widths,
+ *   stepping down the column; the replace fork's three choices; the sheet's two downloads.
+ * - **`SHARE_BELOW_WIDE`, buttons that share a line split it evenly.** `Back` and `Continue`;
+ *   `Menu` and `Download`; *Edit your page* and `Download`. It is `flex-1`, so it asks for a flex
+ *   row to stand in, and one that ends up alone on its line spans it, which is the first rule
+ *   arriving by itself.
  *
- * It is a class laid over the weight rather than a second recipe, so `WEIGHT` is still the whole
+ * **What they are not for** is a helper inside a form — *Add another time*, *to weekdays*, `Add`,
+ * `Close`, `Remove`. Those act on the thing beside them rather than on the screen, and they keep
+ * fitting their words at every width.
+ *
+ * Each is a class laid over the weight rather than a second recipe, so `WEIGHT` is still the whole
  * of what a weight is and everything that recognises a button by its weight still does.
- * `controls.test.ts` holds that this is the only such class and that one call site asks for it.
+ * `controls.test.ts` holds that the two classes are written here only, and names every call site
+ * that asks for one.
  */
 export const ROW_BELOW_WIDE = "max-wide:w-full";
+export const SHARE_BELOW_WIDE = "max-wide:flex-1";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly weight?: ButtonWeight;
-  /** Span the row on a phone — see `ROW_BELOW_WIDE`. One call site; not a general option. */
+  /** Alone on its line on a phone, so it spans the line — see `ROW_BELOW_WIDE`. */
   readonly rowBelowWide?: boolean;
+  /** Shares its line on a phone, so it takes an even share of it — see `SHARE_BELOW_WIDE`. */
+  readonly shareBelowWide?: boolean;
   /**
    * Forwarded, because focus is a real requirement here rather than a convenience: §7.8's
    * replace confirmation moves focus to its safe action, and §7.7's sheet holds the keyboard.
@@ -184,9 +198,15 @@ export function Button({
   weight = "secondary",
   type = "button",
   rowBelowWide = false,
+  shareBelowWide = false,
   className,
   ...rest
 }: ButtonProps): JSX.Element {
-  const classes = [WEIGHT[weight], rowBelowWide ? ROW_BELOW_WIDE : "", className ?? ""];
+  const classes = [
+    WEIGHT[weight],
+    rowBelowWide ? ROW_BELOW_WIDE : "",
+    shareBelowWide ? SHARE_BELOW_WIDE : "",
+    className ?? "",
+  ];
   return <button type={type} className={classes.filter(Boolean).join(" ")} {...rest} />;
 }

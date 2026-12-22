@@ -494,12 +494,21 @@
  * side. A control the browser scrolls into view on its own — a Tab landing on the hours note,
  * a `scrollIntoView` — is scrolled to the viewport's edge, which is under that band. Scroll
  * padding is how a document says where its edge really is: 6.5rem covers the row at one line
- * (a 48px button since #409, 16px of band above and below, 16px off the foot). A row wrapped to
- * two lines on a phone is taller than that, and a stop under it is a scroll away; the phone pass
- * reads it. The list has no such row and loses nothing to the padding but a little air.
+ * (a 48px button since #409, 16px of band above and below, 16px off the foot). **Below `wide`
+ * the row is two lines by design** (the phone pass, 2026-12-22: the escape, then `Back` and
+ * `Continue`, `Question.tsx`), so the padding there is the two-line row's — 11rem covers two
+ * 50px boxes, the 24px between them, the band above and the 16px off the foot. Before that a
+ * wrapped row was simply taller than the padding and a stop under it was a scroll away. The list
+ * has no such row and loses nothing to the padding but a little air.
  */
 @layer base {
   html {
     scroll-padding-bottom: 6.5rem;
+  }
+
+  @variant max-wide {
+    html {
+      scroll-padding-bottom: 11rem;
+    }
   }
 }
