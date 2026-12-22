@@ -60,6 +60,37 @@ export interface QuestionShell {
 }
 
 /**
+ * The row of exits on a phone (the owner's phone pass, 2026-12-22; option A of three drawn).
+ *
+ * From `wide` up the row is #409's: `Back` on the column's left edge, the escape and `Continue`
+ * together on its right, each as wide as its words. On a phone that came out as three widths on
+ * two ragged lines — three, stepping down the column, when the escape was a long one — and the
+ * owner read it as untidy. So below `wide` **the escape spans the column on the first line, and
+ * `Back` and `Continue` split the line under it evenly**, `Continue` still last and still under
+ * the thumb. A screen with no escape is one line of two halves; a review-list row, which has no
+ * `Back`, is the escape and then `Save`, each the column's width. The widths are `Button`'s two
+ * named classes (`ROW_BELOW_WIDE`, `SHARE_BELOW_WIDE`); what is written here is the order and
+ * the air between the two lines.
+ *
+ * **24px between the lines, where the wrapping row has 12** (`gap-y-6`). The escape is a
+ * different kind of choice from the pair under it, so it stands further from them than they do
+ * from each other. It is also what the sweep needed: at 12px, on the address question at 390 by
+ * 844, the ZIP box showed 10px above the escape — a sliver nobody can press without pressing the
+ * escape, and axe's `target-size` said so. At 24 the escape covers that box whole. That is one
+ * frame at one height; a row held at the foot of the screen (#383) will show a sliver of some
+ * field at some other height, as it did before this change, and `SPEC.md` §7.4 says so.
+ *
+ * **The escape is drawn first but is second in the document**, because the document's order is
+ * the desktop row's and the Tab key follows that. `order-first` moves the box and not the stop,
+ * so `reading-flow: flex-visual` is on the row beside it: where the browser has it, Tab and a
+ * screen reader meet the three in the order they are drawn. Where it does not, they meet `Back`,
+ * the escape, then `Continue` — every one still reachable, one step out of the drawn order —
+ * and `SPEC.md` §7.12 says so rather than leaving it to be found.
+ */
+const EXITS_BELOW_WIDE = "max-wide:gap-y-6 max-wide:[reading-flow:flex-visual]";
+const ESCAPE_FIRST_BELOW_WIDE = "max-wide:order-first";
+
+/**
  * The row of exits' hold on the foot of the viewport (§7.4; #383, spec-pass finding 10).
  *
  * The hours screen is seven day rows and a note, and its exits landed a screenful below the
@@ -310,11 +341,15 @@ export function Question({
              * footer under them, and a `Save` held at the foot of the viewport reads as the
              * list's rather than the row's, so it stays at the row's end, where the row it
              * closes is.
+             *
+             * **Below `wide` the same three are drawn as two lines that fill the column** — the
+             * escape, then `Back` and `Continue` in equal halves. `EXITS_BELOW_WIDE` above.
              */}
             {(onSubmit !== undefined || escape !== undefined || onBack !== undefined) && (
               <div
                 className={[
                   "mt-6 flex flex-wrap items-center justify-end gap-x-4 gap-y-3",
+                  EXITS_BELOW_WIDE,
                   shell.level === 1 ? STICKY_EXITS : "",
                 ]
                   .filter(Boolean)
@@ -324,23 +359,34 @@ export function Question({
                 {shell.level === 1 && <span aria-hidden className={EXITS_BAND} data-exits-band />}
 
                 {onBack !== undefined && (
-                  // `mr-auto` is the whole of what this call site hands the button: the row is
-                  // `justify-end`, and the one thing that stands apart from the pack is the way
-                  // *back*. No ink — a button never spells its own colour (B-21) — and no width
-                  // (B-72); the box is the weight's.
-                  <Button weight="secondary" className="mr-auto" onClick={onBack}>
+                  // `wide:mr-auto` is the whole of what this call site hands the button: from
+                  // `wide` up the row is `justify-end`, and the one thing that stands apart from
+                  // the pack is the way *back*. No ink — a button never spells its own colour
+                  // (B-21) — and no width (B-72); on a phone it shares its line with `Continue`.
+                  <Button
+                    weight="secondary"
+                    shareBelowWide
+                    className="wide:mr-auto"
+                    onClick={onBack}
+                  >
                     Back
                   </Button>
                 )}
 
                 {escape !== undefined && (
-                  <Button weight="secondary" data-escape onClick={escape.onEscape}>
+                  <Button
+                    weight="secondary"
+                    rowBelowWide
+                    className={ESCAPE_FIRST_BELOW_WIDE}
+                    data-escape
+                    onClick={escape.onEscape}
+                  >
                     {escape.label}
                   </Button>
                 )}
 
                 {onSubmit !== undefined && (
-                  <Button type="submit" weight="primary">
+                  <Button type="submit" weight="primary" shareBelowWide>
                     {submitLabel ?? shell.submitLabel}
                   </Button>
                 )}

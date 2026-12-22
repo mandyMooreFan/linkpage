@@ -367,6 +367,8 @@ function SaveButton({
     <Button
       type="button"
       weight={weight}
+      // Alone on its line in both sections, so on a phone it spans the sheet (`Button.tsx`).
+      rowBelowWide
       className="mt-4 [overflow-wrap:anywhere]"
       disabled={file === undefined}
       onClick={file?.save}

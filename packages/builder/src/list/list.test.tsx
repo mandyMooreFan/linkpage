@@ -10,7 +10,7 @@ import { ReplaceConfirm } from "../open/index.js";
 import type { Draft } from "../project/index.js";
 import { ROW_OPEN } from "../ui/row.js";
 import { TYPE } from "../ui/type.js";
-import { ROW_BELOW_WIDE, WEIGHT } from "../ui/Button.js";
+import { ROW_BELOW_WIDE, SHARE_BELOW_WIDE, WEIGHT } from "../ui/Button.js";
 import { filledLabels, quietButtons, textClasses, widthDisagreements } from "../ui/fill.testing.js";
 import { List, MENU_PANEL } from "./List.js";
 import { TYPING_SETTLE_MS } from "../flow/questions/typing.js";
@@ -1421,9 +1421,12 @@ describe("the way back to the page, on the list (#380)", () => {
     expect(control.className).toContain(WEIGHT.secondary);
   });
 
-  it("fits its words again once the page is up, where it shares a line with Download", () => {
+  it("takes an even share of its line once the page is up, where Download stands beside it", () => {
     editing(POPULATED, { onDownload: () => {} });
     const control = screen.getByRole("button", { name: "Edit your page" });
     expect(control.className.split(/\s+/)).not.toContain(ROW_BELOW_WIDE);
+    expect(control.className.split(/\s+/)).toContain(SHARE_BELOW_WIDE);
+    const download = screen.getByRole("button", { name: "Download" });
+    expect(download.className.split(/\s+/)).toContain(SHARE_BELOW_WIDE);
   });
 });

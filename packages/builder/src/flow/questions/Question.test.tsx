@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render as mount, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Field, Question, QuestionShellProvider } from "./Question.js";
+import { ROW_BELOW_WIDE, SHARE_BELOW_WIDE } from "../../ui/Button.js";
 import { LADDER } from "../../ui/ladder.js";
 import { TextField } from "../../ui/TextField.js";
 import { TextArea } from "../../ui/TextInput.js";
@@ -556,6 +557,56 @@ describe("the three ways off a screen stand in one row (#370, #409)", () => {
       "and no band either",
     ).toHaveLength(0);
     expect(row.className).toMatch(/\bmt-6\b/);
+  });
+
+  /**
+   * **On a phone the three fill the column** (the owner's phone pass, 2026-12-22): the escape
+   * spans the first line, and `Back` and `Continue` split the line under it. The widths are
+   * `Button`'s two named classes; the row adds only the order, and asks the browser to carry the
+   * keyboard along with it. `layout.e2e.ts` measures what this draws at 390.
+   */
+  it("asks the escape to span its line and Back and Continue to share theirs, on a phone", () => {
+    mount(
+      <Question
+        title="Q"
+        onSubmit={vi.fn()}
+        escape={{ label: "We don't need one", onEscape: vi.fn() }}
+        onBack={vi.fn()}
+      >
+        <input type="text" />
+      </Question>,
+    );
+    const [back, escape, go] = exits().map((button) => button.className.split(/\s+/));
+    expect(escape, "the escape is its line").toContain(ROW_BELOW_WIDE);
+    expect(escape, "and is drawn first").toContain("max-wide:order-first");
+    expect(back, "Back shares its line").toContain(SHARE_BELOW_WIDE);
+    expect(go, "with Continue").toContain(SHARE_BELOW_WIDE);
+    expect(back, "and stands apart only from `wide` up").toContain("wide:mr-auto");
+    expect(back).not.toContain("mr-auto");
+
+    const row = document.querySelector("[data-question-exits]") as HTMLElement;
+    expect(
+      row.className.split(/\s+/),
+      "the keyboard follows the drawn order where the browser can",
+    ).toContain("max-wide:[reading-flow:flex-visual]");
+  });
+
+  it("does the same in a review-list row, where the escape and Save each take a line", () => {
+    mount(
+      <QuestionShellProvider shell={{ level: 2, submitLabel: "Save" }}>
+        <Question
+          title="Q"
+          onSubmit={vi.fn()}
+          escape={{ label: "We don't need one", onEscape: vi.fn() }}
+        >
+          <input type="text" />
+        </Question>
+      </QuestionShellProvider>,
+    );
+    const escape = screen.getByRole("button", { name: "We don't need one" });
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(escape.className.split(/\s+/)).toContain(ROW_BELOW_WIDE);
+    expect(save.className.split(/\s+/)).toContain(SHARE_BELOW_WIDE);
   });
 
   it("keeps Back a button that never submits", () => {

@@ -379,6 +379,12 @@ export function List({
           : "primary"
       }
       disabled={onDownload === undefined}
+      // Half the line on a phone, in both places it stands (`Button.tsx`): it fills its column
+      // of the bar beside `Menu`, and takes an even share of the drawer's header beside *Edit
+      // your page*. The bar is a grid and the header a flex row, so it carries both asks — a
+      // grid cell reads the first and a flex row the second.
+      rowBelowWide
+      shareBelowWide
       // The file is what is written; the page goes back to that first, so the two never
       // disagree at the moment they are compared (#373, §5.2). The open row keeps its typing.
       onClick={() => {
@@ -447,7 +453,14 @@ export function List({
         inert={covered}
         data-list-bar
       >
-        <div className="flex items-center justify-between gap-2">
+        {/*
+         * Two equal columns on a phone (the phone pass, 2026-12-22), so `Menu`, `Download` and
+         * *See the page* under them are one grid. A grid rather than two even flex shares,
+         * because `Menu`'s share would be its wrapper's and `Download`'s its own box: a flex
+         * share is measured from the item's padding and border, the wrapper has none, and the
+         * two came out 146px and 196px.
+         */}
+        <div className="flex items-center justify-between gap-2 max-wide:grid max-wide:grid-cols-2">
           <Menu onImport={onImport} confirm={importConfirm} error={importError} />
           {/* In the bar whenever the bar is the screen — which is every width but a phone with
               the page up, where it travels into the drawer's header instead. */}
@@ -1108,6 +1121,7 @@ function Menu({
       <Button
         type="button"
         weight="secondary"
+        rowBelowWide
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen(!open)}
