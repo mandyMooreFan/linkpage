@@ -69,6 +69,16 @@ describe("what a run declares it is going for", () => {
     ]);
   });
 
+  it("photographs a step that is answered and then declined twice, like any answered step", () => {
+    // #381: the logo step is handed a file so its chosen state can be looked at, then left by
+    // its escape. It is declined, but it is not a `skip` — there *is* something filled in to
+    // show — so it gets the second frame a `skip` does not.
+    expect(flowFrames({ "Do you have a logo?": { kind: "logo", decline: true } })).toEqual([
+      "01-do-you-have-a-logo-arrive",
+      "01-do-you-have-a-logo-filled",
+    ]);
+  });
+
   it("declares no refusal frame for a step that names nothing it cannot use", () => {
     // The other half, so the ternary above is measured rather than assumed: a step without
     // `refused` still gets two frames, and a run that photographed a third would be a surprise

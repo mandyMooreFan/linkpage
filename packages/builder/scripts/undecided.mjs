@@ -2,7 +2,7 @@
  * What the checker could not decide, and why (`SPEC.md` §7.12; #421).
  *
  * **Separated from `a11y-sweep.mjs` so it can be tested**, the way `census.mjs`, `port.mjs` and
- * `stability.mjs` already are: the sweep itself opens a browser and walks 76 screens, and these
+ * `stability.mjs` already are: the sweep itself opens a browser and walks 78 screens, and these
  * are pure functions over what axe handed back.
  *
  * **Why this module exists at all.** The report used to print an undecided reading as a rule id

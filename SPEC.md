@@ -1137,7 +1137,7 @@ against that bound and in the trust that a red here means something.**
 
 **Two checks sit outside all of this and fail nothing that they find.** `pnpm shots` (§7.4's
 appearance ritual) writes pictures for a person to look at; `pnpm a11y` (§7.12) drives the real
-builder flow through 76 screens in Chromium and reports what `axe-core` finds there. **They are not
+builder flow through 78 screens in Chromium and reports what `axe-core` finds there. **They are not
 a cheaper tier of the five above and must not be read as one**: the end-to-ends are gates, these two
 are reports for a person, and **§7.12's commitments rest on the gates alone.** Both are run by hand
 when a person wants to look at what they say.
@@ -2134,6 +2134,26 @@ test a dozen times over. **The builder's look is checked by people, on purpose**
 before-and-after set captured for the review of any change that moves it — `scripts/review-shots.mjs`
 produces it, every screen at both of §7.6's sizes, and nothing it writes fails a build.
 
+**A screen is photographed with its answer showing, and three of them were not** (#381). The set
+names two frames a step, _arrive_ and _filled_, and for three surfaces _filled_ was not a picture of
+the answer. **The kind-of-business step answers itself** — pressing a row moves on — so its _filled_
+frame was byte-for-byte the next question's _arrive_, and the chosen row, the only state that step
+has, was in no set; that is how §7.4's shade went out on that row unphotographed (#428). The walk
+now presses `Back` from the next question, photographs the step with its row chosen, and answers it
+again. **The logo step was only ever declined**, so the screen an owner sees after choosing a file
+had no frame. The walk now hands it a picture, photographs it, and then says _We don't have one_ —
+**declined after, on purpose**: a logo carried forward would move every later frame and all ten page
+variants, and declining it leaves every one of them byte-identical to the set before. **The download
+sheet is taller than the glass**, so its second section, _Keep a copy of your work_, and §8's
+must-say lines were below the fold at 390 and clipped at 1440; it is photographed a second time
+scrolled to its end, and only where it actually scrolls. That is 90 frames where there were 86.
+
+**What a still of one screenful still cannot show is said rather than fixed.** The hours question's
+`Back` and `Continue` sit below the fold in all four of its frames. They are the same row every
+question carries and are measured where they matter (§7.6's end-to-ends), so the set does not grow a
+scrolled frame for every screen that overflows; a reviewer who needs the foot of a long question
+opens it.
+
 **The tool's own markup carries `data-*` hooks where a test needs to name a thing it cannot reach by
 role.** Utilities are styling and may change with the design; a hook is a contract and does not. This is
 what stopped the migration from turning the test suite into a second copy of the stylesheet, and it
@@ -2726,7 +2746,8 @@ findings are hand-read.** `pnpm a11y` drives the real flow in Chromium — every
 review list, every row opened, the download sheet, the menu and the import fork, at both of §7.6's
 sizes. **Nothing it finds gates a merge**, deliberately, the way §7.4's appearance ritual does not
 — but CI does run it, and fails when it reports it could not see (§5.3's `Instrument health` job,
-#339). **It sweeps the 76 screens clean today** (#366). From the day it was built it reported three
+#339). **It sweeps the 78 screens clean today** (#366; 76 until #381 put the chosen-logo screen in the
+walk at both sizes). From the day it was built it reported three
 `best-practice` rules, and the job passed them on purpose: `landmark-one-main` and `region` on all
 46 wizard screens, because the flow's root was a `<div>` while the list's was a `<main>`, and
 `heading-order` on the style row's opened readout, an `<h3>` under the list's `<h1>` with no `<h2>`
@@ -2748,7 +2769,7 @@ here rather than fixed: there is nothing to fix.
 sticky exits row draws its plate with `::before` and `::after`, and axe will not judge text whose
 ancestor carries a positioned pseudo element larger than a quarter of its area — 41,984 px² against
 a 4,442 px² `Back`, 38 times over, on every wizard screen at both sizes. **So the sweep's undecided
-count is 55 of 76 today and was exactly 11 at `b96e8df`, the commit before it.** The colours are
+count is 55 of 78 today (of 76 when this was written, before #381 added two screens) and was exactly 11 at `b96e8df`, the commit before it.** The colours are
 unchanged and measured (16.02:1 and 9.29:1); what was lost is the instrument's ability to look at
 44 screens, which is why it is ticketed rather than accepted.
 

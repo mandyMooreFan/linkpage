@@ -37,6 +37,8 @@
  *   is #333.
  */
 
+import { Buffer } from "node:buffer";
+
 export { slug } from "./census.mjs";
 
 /**
@@ -51,13 +53,13 @@ export { slug } from "./census.mjs";
  * @type {Record<string, Spec>}
  */
 export const ANSWERS = {
-  "What kind of business is this?": { kind: "preset", choose: "Food & drink" },
+  "What kind of business is this?": { kind: "preset", choose: "Food & drink", lookBack: true },
   "What's it called?": { kind: "type", value: "Ada & Sons Bakers" },
   "One line about what you do?": {
     kind: "type",
     value: "Sourdough, pastries, and the best cheese scone in town",
   },
-  "Do you have a logo?": { kind: "skip" },
+  "Do you have a logo?": { kind: "logo", decline: true },
   /**
    * **`refused` is what the owner types that we cannot use** (CL-1), reached before the step is
    * answered properly. The exact-colour box was the only field in the wizard that judged on
@@ -82,6 +84,36 @@ export const ANSWERS = {
  * future textarea with its own answer kind is not the first text-ish thing on a screen it
  * never is. The state picker is a `<select>`, which no `type` step reaches.
  */
+/**
+ * **A step the walk leaves by its escape** (#381). `skip` always was one. `decline` is the same
+ * exit for a step that was first *answered*: the logo step chooses a file so the chosen state is
+ * on the glass to be photographed and swept, then says *We don't have one*, which clears it — so
+ * the project the rest of the walk carries has no logo, and every later frame and all ten page
+ * variants stay exactly what they were. A logo carried forward would have moved all of them.
+ */
+export const declines = (spec) => spec.kind === "skip" || spec.decline === true;
+
+/**
+ * The picture the logo step is handed: a small square SVG, built here rather than read from a
+ * file so the walk needs nothing on disk and the bytes are the same on every run.
+ */
+export const LOGO_FILE = {
+  name: "logo.svg",
+  mimeType: "image/svg+xml",
+  buffer: Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">' +
+      '<rect width="64" height="64" rx="8" fill="#b0122f"/>' +
+      '<circle cx="32" cy="32" r="16" fill="#faf7f2"/></svg>',
+  ),
+};
+
+/**
+ * The longest the walk waits for the logo step to read a picture: the builder's own ten seconds
+ * for decoding one (`DECODE_TIMEOUT_MS` in `src/logo/policy.ts`) and half as much again for the
+ * drawing and encoding that follow. A ceiling, not a pause — see `fill`'s `logo` case.
+ */
+export const LOGO_READ_LIMIT = 15_000;
+
 export const TEXTISH =
   '[data-screen="flow"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea[data-wraps])';
 
@@ -264,6 +296,44 @@ async function fill(page, spec) {
       await landed(await holds(directions), "the directions box is empty after typing into it");
       return true;
     }
+    case "logo": {
+      // Through the picker's own input rather than the drop zone: it is the path a keyboard and
+      // a pointer share. The read-back is the chosen-file line, which the step only draws once
+      // the picture has been read.
+      //
+      // **How long to wait is the builder's answer, not a guess.** Reading a picture is decoding,
+      // drawing and encoding it, and the builder gives itself ten seconds for the first of those
+      // (`DECODE_TIMEOUT_MS`), holding the drop zone disabled until it is done. The first cut of
+      // this waited a flat three seconds and went red on CI in one walk of four, on a runner that
+      // was simply slower than that. So the wait ends when the screen says it is over: the line
+      // is there, or the zone has been back in use for half a second without one — which is a
+      // refusal, reported with the sentence the builder gave for it.
+      await page.locator("[data-file-picker]").first().setInputFiles(LOGO_FILE);
+      const chosen = page.locator('[data-screen="flow"] [data-chosen]');
+      const zone = page.locator("[data-drop-zone]").first();
+      let shown = false;
+      let idle = 0;
+      for (let waited = 0; waited < LOGO_READ_LIMIT && idle < 5; waited += 100) {
+        shown = (await chosen.count()) > 0;
+        if (shown) break;
+        idle = (await zone.isDisabled()) ? 0 : idle + 1;
+        await page.waitForTimeout(100);
+      }
+      if (!shown) {
+        const notice = page.locator('[data-screen="flow"] [data-notice]');
+        const said = (await notice.count())
+          ? ((await notice.first().textContent()) ?? "").trim()
+          : "";
+        const why =
+          idle < 5
+            ? `was still reading it ${LOGO_READ_LIMIT / 1000}s later`
+            : said
+              ? `refused it (“${said}”)`
+              : "finished reading it and shows nothing";
+        await landed(false, `the logo step was handed a picture and ${why}`);
+      }
+      return true;
+    }
     case "skip":
       return true;
     default:
@@ -281,8 +351,30 @@ async function fill(page, spec) {
 export async function leave(page, spec, title) {
   const escape = page.locator("[data-escape]");
   const next = page.getByRole("button", { name: /^(Continue|Save)$/ });
-  if (spec.kind === "skip" && (await escape.count())) await escape.first().click();
+  if (declines(spec) && (await escape.count())) await escape.first().click();
   else if ((await next.count()) && (await next.first().isEnabled())) await next.first().click();
   else if (await escape.count()) await escape.first().click();
   else throw new Error(`nothing to press on “${title}”: no enabled Continue and no escape`);
+}
+
+/**
+ * **Go back to a step that answered itself, so its answer can be seen** (#381).
+ *
+ * The preset step advances the moment a row is pressed, so by the time anything can look, the
+ * screen is the *next* question: the frame called `01-…-filled` was byte-for-byte `02-…-arrive`,
+ * and the one state this step has — the chosen row — was in no set at all. That is how the shade
+ * a chosen row takes went out unphotographed. `Back` from the next question is the only way an
+ * owner ever sees that state, so it is the way the walk sees it.
+ *
+ * Returns whether the step is on the glass again. The caller re-answers afterwards to move on.
+ */
+export async function lookBack(page, title) {
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  if (!(await back.count())) return false;
+  await back.first().click();
+  for (let tries = 0; tries < 20; tries += 1) {
+    if ((await heading(page)) === title) return true;
+    await page.waitForTimeout(100);
+  }
+  return false;
 }
