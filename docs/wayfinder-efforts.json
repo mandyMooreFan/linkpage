@@ -110,6 +110,12 @@
         "9",
         "12"
       ]
+    },
+    {
+      "issue": 414,
+      "kind": "map",
+      "title": "what the beta left unjudged",
+      "amended": ["7.12", "11", "12"]
     }
   ]
 }
