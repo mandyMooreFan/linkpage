@@ -14,6 +14,7 @@ import { ROW_BELOW_WIDE, WEIGHT } from "../ui/Button.js";
 import { filledLabels, quietButtons, textClasses, widthDisagreements } from "../ui/fill.testing.js";
 import { List, MENU_PANEL } from "./List.js";
 import { TYPING_SETTLE_MS } from "../flow/questions/typing.js";
+import { BUILD, versionLine } from "../version.js";
 
 /**
  * The review list, driven by pressing things. `SPEC.md` §7.4, §7.5, §7.1, §3.4, §7.7.
@@ -840,6 +841,21 @@ describe("what leaves, and what arrives (§7.7, §7.8)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Open a project file…" }));
     expect(onImport).toHaveBeenCalled();
+  });
+
+  it("says which copy of the builder this is on the menu's last line (#372)", () => {
+    editing(POPULATED, { onImport: vi.fn() });
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+
+    const panel = document.querySelector("[data-menu-panel]") as HTMLElement;
+    const line = panel.querySelector("[data-version]") as HTMLElement;
+    expect(line.textContent).toBe(versionLine(BUILD));
+    expect(panel.lastElementChild, "under everything the menu does or says").toBe(line);
+
+    // Quiet, and nothing to press: the menu still has exactly one thing in it that acts.
+    for (const cls of TYPE.quietLine.className.split(" ")) expect(line.className).toContain(cls);
+    expect(line.querySelector("a, button")).toBeNull();
+    expect(panel.querySelectorAll("button")).toHaveLength(1);
   });
 
   /**

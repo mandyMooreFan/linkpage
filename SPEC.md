@@ -2315,6 +2315,18 @@ one would spend a whole screen on the minority.
 Once you are in, **import lives in the review list's menu**, not the Download sheet. The sheet is where
 things leave; import is the one action that can destroy what is there.
 
+**The menu's last line says which copy of the builder this is** (#372): _Version 22 Dec 2026 ·
+2fa3584_ — the day that copy was published, then the first seven characters of the commit it was
+built from. The published builder is rebuilt on every push to `main`, so every walk of the live site
+has to record which copy it saw, and the only place that said was the deploy log. The owner chose
+the menu's foot over the download sheet's foot and over a stamp on no screen: it can be read on a
+phone, and only someone who opens the menu meets it. It is the quiet line's size and ink, under a
+hairline, and it is not a control. **Only a copy built by GitHub Actions is stamped**; any other
+says _Unpublished copy_, fixed words, so §7.4's photographs — taken from local builds and compared
+byte for byte — do not differ at the menu with every commit. **None of this reaches the exported
+page**: §6.7's same-bytes guarantee is the renderer's, and the renderer is told nothing about the
+build.
+
 **Import always replaces. It never merges.** Merge has no coherent intent behind a one-page file:
 whose name wins, do the buttons concatenate, which hours are real.
 
