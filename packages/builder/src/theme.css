@@ -91,19 +91,29 @@
    * `controls.test.ts`; the trade above is history now, not a live constraint, and the guard
    * that used to pin it (`fill/ground < 9`) has been replaced by the pair of 3:1s it was
    * holding the door open for.
+   *
+   * **The indigo is gone and the arithmetic is not** (2026-12-24). The owner asked to be off
+   * "the default tailwind purple" — a cool stock shade on warm paper, the same disagreement the
+   * first track had — and picked **deep teal** from four candidates photographed on the real
+   * screens at both sizes. Every candidate had to clear the 9:1 above, which is why they were
+   * all deep shades and why nothing lighter was offered. This one is `teal-vivid-900` from the
+   * Refactoring UI palettes, the palette of theirs that sets teal on warm greys: fill
+   * **10.34:1** on the ground, **3.36:1** on the track, track unchanged. It is also the
+   * candidate furthest in hue from `--color-notice`, so the tool's own colour cannot be read
+   * as *this will not work*.
    */
-  --color-progress: #3730a3;
+  --color-progress: #004440;
   --color-progress-track: #938d83;
 
   /**
-   * The same indigo, named for its second job (#409). The owner asked for the one filled button
+   * The same teal, named for its second job (#409). The owner asked for the one filled button
    * on a screen — `Continue`, a row's `Save`, the sheet's `Download`, the fork's `Open the file`
    * — in "the tool's own accent" rather than the ink, and the tool has exactly one colour of its
    * own: the bar's. `accent` says what the fill is *for*; `progress` says where the colour came
    * from; `controls.test.ts` holds the two equal so the tool cannot grow a second accent by
-   * drift, and holds ground-coloured words legible on it (**9.30:1**, §3.3's 4.5 for text).
+   * drift, and holds ground-coloured words legible on it (**10.34:1**, §3.3's 4.5 for text).
    */
-  --color-accent: #3730a3;
+  --color-accent: #004440;
 
   /**
    * §7.6's single width, which `flow.css` and `preview.css` used to agree on by hand. One token

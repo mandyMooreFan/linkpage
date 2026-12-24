@@ -1182,7 +1182,7 @@ describe("one solid fill, spent once (design change 3)", () => {
   /**
    * `bg-accent` as a whole class, so a wash like `bg-accent/85` — the fill's own hover step — is
    * not caught by it. (The fill was `bg-ink` until #409; the owner asked for `Continue` in the
-   * tool's own accent, the progress bar's indigo, and `--color-accent` is that colour named for
+   * tool's own accent, the progress bar's colour, and `--color-accent` is that colour named for
    * the job. The scrim is still `bg-ink/40`, and is not a fill either way.)
    *
    * The distinction is the point rather than an escape hatch: a 40% wash over a screen is a scrim
@@ -1212,7 +1212,7 @@ describe("one solid fill, spent once (design change 3)", () => {
   });
 
   /**
-   * **The fill is the tool's accent, and the accent is the progress bar's indigo** (#409). The
+   * **The fill is the tool's accent, and the accent is the progress bar's colour** (#409). The
    * owner asked for `Continue` in "the tool's own accent" rather than the ink, and the tool has
    * exactly one: `--color-progress`, chosen in #273 for the bar. Naming it twice is deliberate —
    * `accent` says what the fill is *for* where `progress` says where it came from — and the two
@@ -2686,7 +2686,9 @@ describe("the rule and the control edge", () => {
  * proportion off — and left the track as dark as that allowed, 1.82, with `fill/ground < 9`
  * asserted as the arithmetic pinning why it stopped there. The owner has since darkened §7.4's
  * exception colour to indigo-800, which is what that guard was holding the door open for, so it
- * is replaced below by the pair of 3:1s rather than deleted.
+ * is replaced below by the pair of 3:1s rather than deleted. (The indigo itself went on
+ * 2026-12-24 for a deep teal the owner picked; these assertions never named a hue, and the
+ * teal clears them with more room — 10.34 on the ground, 3.36 on the track.)
  */
 describe("the progress bar's two boundaries", () => {
   it("reads the state off the fill against the track, at 3:1", () => {
