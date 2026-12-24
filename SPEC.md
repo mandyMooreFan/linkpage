@@ -2022,7 +2022,7 @@ losing which chooser it belonged to. A colour typed as a code is still quoted ba
 in the flow.
 
 **The builder's visual language is _paper_** — a warm off-white ground, one ink, hairline rules, one
-accent (the bar's indigo, spent on the one filled button; #409), and
+accent (the bar's deep teal, spent on the one filled button; #409), and
 **structure from space rather than from containers**. Nothing is elevated, nothing is carded, and type is
 the only decoration. It was judged on two screens rather than one, because a design vocabulary is only
 judged where it repeats: of three directions drawn, it was the only one that does not look like software,
@@ -2031,6 +2031,19 @@ a carded direction clipped the hours row, colliding directly with the row decisi
 flow and the list the same product at two moments, so they share it, and the migration to it happens in
 one pass rather than screen by screen: a half-migrated tree contradicts §7.1 visibly for as long as it
 runs.
+
+**The accent is deep teal, and it was picked rather than inherited** (the owner, 2026-12-24). Until
+then it was a framework's stock indigo, which the owner called out twice: a cool shade nobody chose,
+on warm paper. Four replacements were photographed on the real screens at both of §7.6's sizes —
+deep teal, a petrol blue, a forest green and a navy — every one a named shade from the Refactoring
+UI palettes rather than a colour mixed in place, and every one deep, because §7.2's bar needs its fill
+over 9:1 on the ground before the unfilled part can be read against it. The owner took the teal
+(`#004440`): the palette it comes from sets teal on warm greys, it reads as a colour where the green
+was nearly black on the thin bar, and of the four it is the furthest in hue from the notice colour,
+so the tool's own colour is never mistaken for _this will not work_. **It is spent exactly where the
+indigo was** — the bar's fill and the one filled button on a screen — and nowhere else; a chosen
+option is still shaded and ticked in ink, and the owner's page colours are theirs. Ground-coloured
+words stand on it at 10.34:1, and the bar's fill stands on its track at 3.36:1.
 
 **Every pressable thing says so under the pointer, and the ways off a screen stand in one row**
 (#370, from the desktop walk's moments 7 and 8). The walk hovered the outlined escape — _We don't
@@ -2083,8 +2096,8 @@ taller and wider than #370's (`px-6 py-3`, 48 px on the body size; the smaller b
 as a tag), and every button in the tool takes the step at once. The quiet sentence stays for
 `Remove`, `Advanced` and _Or type a code_, which sit beside an owner's own content; the replace
 fork's `Cancel`, a way off a screen, is a box like `Back`. **And the one filled button on a screen
-wears the tool's accent** — the progress bar's indigo, `--color-accent`, fixed, never the colour the
-owner picked for their page — rather than the ink; ground-coloured words stand on it at 9.30:1, and
+wears the tool's accent** — the progress bar's deep teal, `--color-accent`, fixed, never the colour the
+owner picked for their page — rather than the ink; ground-coloured words stand on it at 10.34:1, and
 `controls.test.ts` holds the accent equal to the bar's colour so the tool cannot grow a second one.
 `Back` had stood a whole section below as _the most separate thing on the screen_ (B-8), then last
 in the row (#370); it is first now, still never a submit. A review-list row has no `Back`, so its
@@ -3242,8 +3255,8 @@ closed issue. Where this spec says "was rejected", the argument is there.
 review against written design rules (§7.4–§7.6 and §7.10, among them the chosen-option shade and the
 ticked colour), the tickets the
 beta had set aside (§5.3 and §7.12's photographs and sweep, §7.6's _See the page_ on a phone, §7.8's
-version line), and the phone look that produced §7.4's and §7.6's rule that a phone's buttons line
-up with the column. Each is recorded where it changed the document, with its ticket or pull request.
+version line), the phone look that produced §7.4's and §7.6's rule that a phone's buttons line
+up with the column, and §7.4's accent, which went from a stock indigo to a deep teal the owner picked. Each is recorded where it changed the document, with its ticket or pull request.
 
 This document is the destination of those efforts. **Implementation of the second was its own, and it
 is finished:** [After the beta: build order](../../issues/116) turned the amended document into

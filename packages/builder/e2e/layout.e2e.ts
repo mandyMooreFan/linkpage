@@ -509,8 +509,8 @@ async function taglineScreen(page: Page): Promise<void> {
 
 const GAP = 16; // the row's `gap-x-4`
 
-/** The tool's accent as Chromium reports it: `--color-accent` in `theme.css`, `#3730a3`. */
-const ACCENT = "rgb(55, 48, 163)";
+/** The tool's accent as Chromium reports it: `--color-accent` in `theme.css`, `#004440`. */
+const ACCENT = "rgb(0, 68, 64)";
 
 async function paintOf(page: Page, name: string): Promise<{ fill: string; border: string }> {
   // Park the mouse first: the walk arrives by pressing Continue, and leaves the pointer over

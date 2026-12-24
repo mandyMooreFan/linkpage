@@ -23,9 +23,9 @@ import type { ButtonHTMLAttributes, JSX, Ref } from "react";
  * as a tag rather than a button. The step is taken once, here, by every box at once.
  *
  * **The fill is the tool's accent, not the ink** (#409; `--color-accent` in `theme.css`, which
- * is the progress bar's indigo under a second name). The owner's words: `Continue` in *the
+ * is the progress bar's teal under a second name). The owner's words: `Continue` in *the
  * tool's own accent*, fixed, never the colour the owner picked for their page. Ground-coloured
- * words stand on it at 9.30:1. It carries a transparent hairline too, so that it is the *same
+ * words stand on it at 10.34:1. It carries a transparent hairline too, so that it is the *same
  * height* as the outlined box beside it — without one the fill stood 48px to the outline's 50,
  * which `layout.e2e.ts` caught the first time the three were measured together. Everything else
  * about the weight is as it was: one fill, spent once per screen, stepping toward the ground
